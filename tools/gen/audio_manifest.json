@@ -1,0 +1,222 @@
+{
+ "walk": {
+  "file": "audio/WALK_2026-12-04_1400.m4a",
+  "lines": [
+   {
+    "n": 1,
+    "speaker": "PM-01",
+    "start": 1.2,
+    "end": 9.92,
+    "text": "Okay, recording's on. Site walk, Friday the fourth of December, levels two and three. Starting at UPS room A."
+   },
+   {
+    "n": 2,
+    "speaker": "SUP-02",
+    "start": 11.18,
+    "end": 18.38,
+    "text": "UPS A one is set and levelled. Plinth bolts are torqued, we're waiting on the cable glands for the input side."
+   },
+   {
+    "n": 3,
+    "speaker": "PM-01",
+    "start": 19.29,
+    "end": 21.93,
+    "text": "Fine. When do the glands land?"
+   },
+   {
+    "n": 4,
+    "speaker": "SUP-02",
+    "start": 23.21,
+    "end": 29.85,
+    "text": "Supplier says Monday. It won't hold the schedule, termination isn't until the following week anyway."
+   },
+   {
+    "n": 5,
+    "speaker": "PM-01",
+    "start": 30.41,
+    "end": 33.05,
+    "text": "Good. Battery room A next."
+   },
+   {
+    "n": 6,
+    "speaker": "SUP-02",
+    "start": 34.04,
+    "end": 39.4,
+    "text": "Door's locked, the electrician has the key today. Let's skip it, I'll look in later."
+   },
+   {
+    "n": 7,
+    "speaker": "PM-01",
+    "start": 40.2,
+    "end": 42.6,
+    "text": "Fine. Electrical room on two."
+   },
+   {
+    "n": 8,
+    "speaker": "SUP-02",
+    "start": 46.74,
+    "end": 54.02,
+    "text": "Main switchboard is on its plinth since Wednesday. Riggers brought it up from the store yard. Earth bar is connected."
+   },
+   {
+    "n": 9,
+    "speaker": "PM-01",
+    "start": 54.66,
+    "end": 57.38,
+    "text": "Right. And the cable trays above it?"
+   },
+   {
+    "n": 10,
+    "speaker": "SUP-02",
+    "start": 58.58,
+    "end": 64.1,
+    "text": "Trays are done on this side. The far side is about half. We'll close that out this week."
+   },
+   {
+    "n": 11,
+    "speaker": "PM-01",
+    "start": 65.04,
+    "end": 70.16,
+    "text": "Okay. Data hall one. These are the four CRAH units?"
+   },
+   {
+    "n": 12,
+    "speaker": "SUP-02",
+    "start": 74.38,
+    "end": 81.1,
+    "text": "Yes, two zero one to two zero four, all set on the floor stands. Pipe connections next week."
+   },
+   {
+    "n": 13,
+    "speaker": "PM-01",
+    "start": 81.98,
+    "end": 87.26,
+    "text": "Good. Watch the floor tiles around the stands, I don't want them chipped before handover."
+   },
+   {
+    "n": 14,
+    "speaker": "SUP-02",
+    "start": 88.11,
+    "end": 90.59,
+    "text": "Noted. I'll get the boards down today."
+   },
+   {
+    "n": 15,
+    "speaker": "PM-01",
+    "start": 91.72,
+    "end": 95.32,
+    "text": "Up to level three. UPS room B."
+   },
+   {
+    "n": 16,
+    "speaker": "SUP-02",
+    "start": 99.61,
+    "end": 108.17,
+    "text": "UPS B one, set on Monday. Here's the thing though. Look at the door. When it opens it hits the cabinet corner."
+   },
+   {
+    "n": 17,
+    "speaker": "PM-01",
+    "start": 108.96,
+    "end": 112.33,
+    "text": "Yeah, that's a problem. How much do you need?"
+   },
+   {
+    "n": 18,
+    "speaker": "SUP-02",
+    "start": 113.6,
+    "end": 123.2,
+    "text": "Six hundred mil would do it. Shift the whole unit six hundred millimetres east, toward the battery room wall. There's room, the cable entry is from above."
+   },
+   {
+    "n": 19,
+    "speaker": "PM-01",
+    "start": 124.44,
+    "end": 131.73,
+    "text": "Okay. Move UPS B one six hundred millimetres east to clear the door swing. Approved. Go ahead."
+   },
+   {
+    "n": 20,
+    "speaker": "SUP-02",
+    "start": 132.37,
+    "end": 135.17,
+    "text": "Got it. We'll move it before the glands go in."
+   },
+   {
+    "n": 21,
+    "speaker": "PM-01",
+    "start": 136.16,
+    "end": 139.04,
+    "text": "Battery room B, is anything here yet?"
+   },
+   {
+    "n": 22,
+    "speaker": "SUP-02",
+    "start": 140.1,
+    "end": 145.62,
+    "text": "Not that I've seen. The room's clean, the cable tray is in. Strings are due next week."
+   },
+   {
+    "n": 23,
+    "speaker": "PM-01",
+    "start": 146.87,
+    "end": 149.2,
+    "text": "Okay. Data hall two."
+   },
+   {
+    "n": 24,
+    "speaker": "SUP-02",
+    "start": 153.23,
+    "end": 159.39,
+    "text": "First two CRAH units came in about an hour ago. They're still on skates by the door."
+   },
+   {
+    "n": 25,
+    "speaker": "PM-01",
+    "start": 160.0,
+    "end": 162.0,
+    "text": "And plant room three oh one?"
+   },
+   {
+    "n": 26,
+    "speaker": "SUP-02",
+    "start": 162.89,
+    "end": 168.34,
+    "text": "Chiller one is on the pad since this morning. The crane comes back tomorrow for the rest."
+   },
+   {
+    "n": 27,
+    "speaker": "PM-01",
+    "start": 169.23,
+    "end": 173.55,
+    "text": "Good. That's the walk. Thanks, everyone. Stopping the recording."
+   }
+  ]
+ },
+ "voice_notes": [
+  {
+   "file": "audio/VN_2026-12-05_1140.m4a",
+   "when": "2026-12-05 11:40",
+   "lang": "hi",
+   "speaker": "STK-03",
+   "text": "Polar Kinetics ki gaadi aayi thi. Ticket pe chaar pump likha hai, lekin sirf teen pump aaye hain. Teeno store bay C mein rakh diye hain.",
+   "duration": 10.34
+  },
+  {
+   "file": "audio/VN_2026-12-04_1335.m4a",
+   "when": "2026-12-04 13:35",
+   "lang": "hi",
+   "speaker": "STK-03",
+   "text": "AeroFlux ke do CRAH unit aaye hain, data hall do mein utaar diye. Baaki do baad mein aayenge, aisa driver bol raha tha.",
+   "duration": 8.74
+  },
+  {
+   "file": "audio/VN_2026-11-26_1035.m4a",
+   "when": "2026-11-26 10:35",
+   "lang": "en",
+   "speaker": "STK-03",
+   "text": "Generator crate for GEN one is in the generator yard. The label on the crate just says GEN 1. Second one is next to it.",
+   "duration": 9.62
+  }
+ ]
+}

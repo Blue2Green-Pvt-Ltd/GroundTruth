@@ -1,0 +1,436 @@
+{
+ "project": "Kestrel DC-1",
+ "today": "2026-12-07",
+ "note": "FICTIONAL SAMPLE PROJECT - all names, models and serials are invented",
+ "problems": [
+  {
+   "id": "P1",
+   "kind": "wrong_place",
+   "subject": "CH-2",
+   "expected": {
+    "planned_room": "P-401",
+    "seen_room": "P-301"
+   },
+   "receipts": [
+    {
+     "file": "photos/IMG_20261205_084700.jpg",
+     "shows": "tag CH-2, serial PK-C-3302, room sign P-301"
+    },
+    {
+     "file": "drawings/M-401.pdf",
+     "row": "CH-2"
+    },
+    {
+     "file": "schedule.csv",
+     "row": "T-034"
+    }
+   ]
+  },
+  {
+   "id": "P2",
+   "kind": "short_delivery",
+   "subject": "CHWP (PO-118)",
+   "expected": {
+    "ordered": 4,
+    "ticket": 4,
+    "seen": 3,
+    "missing": [
+     "CHWP-4"
+    ]
+   },
+   "receipts": [
+    {
+     "file": "pos/PO-118.pdf",
+     "row": "CHWP-1..4 qty 4"
+    },
+    {
+     "file": "tickets/DT-0457.jpg",
+     "row": "qty 4"
+    },
+    {
+     "file": "photos/IMG_20261205_113100.jpg",
+     "shows": "3 crates CHWP-1..3"
+    },
+    {
+     "file": "audio/VN_2026-12-05_1140.m4a",
+     "t": "00:00-00:12",
+     "says": "only three pumps came (Hindi)"
+    }
+   ]
+  },
+  {
+   "id": "P3",
+   "kind": "wrong_model",
+   "subject": "CRAH-303",
+   "expected": {
+    "ordered_model": "AX-150",
+    "seen_model": "AX-120"
+   },
+   "receipts": [
+    {
+     "file": "photos/IMG_20261205_150800.jpg",
+     "shows": "model AX-120, 120 kW"
+    },
+    {
+     "file": "pos/PO-121.pdf",
+     "row": "AX-150"
+    },
+    {
+     "file": "submittals.csv",
+     "row": "SUB-121-03 Rejected"
+    }
+   ]
+  },
+  {
+   "id": "P4",
+   "kind": "unrecorded_decision",
+   "subject": "UPS-B1",
+   "expected": {
+    "decision": "move UPS-B1 600 mm east to clear door swing",
+    "approved_by": "PM-01",
+    "rfi": null
+   },
+   "receipts": [
+    {
+     "file": "audio/WALK_2026-12-04_1400.m4a",
+     "t": "02:04.4-02:11.7",
+     "says": "Okay. Move UPS B one six hundred millimetres east to clear the door swing. Approved. Go ahead."
+    }
+   ]
+  },
+  {
+   "id": "P5",
+   "kind": "unconfirmed",
+   "subject": "BATT-B",
+   "expected": {
+    "claimed": "delivered 2026-11-28",
+    "ticket": null,
+    "photo": null
+   },
+   "receipts": [
+    {
+     "file": "emails/2026-11-28_kavach_dispatch.eml"
+    },
+    {
+     "file": "audio/WALK_2026-12-04_1400.m4a",
+     "t": "02:20.1-02:25.6",
+     "says": "Not that I've seen. The room's clean, the cable tray is in. Strings are due next week."
+    }
+   ]
+  },
+  {
+   "id": "P6",
+   "kind": "never_ordered",
+   "subject": "FP-01",
+   "expected": {
+    "on_drawing": "F-101",
+    "po": null
+   },
+   "receipts": [
+    {
+     "file": "drawings/F-101.pdf",
+     "row": "FP-01"
+    },
+    {
+     "file": "photos/IMG_20261203_144000.jpg",
+     "shows": "empty plinth"
+    }
+   ]
+  },
+  {
+   "id": "P7",
+   "kind": "swapped_serials",
+   "subject": "TX-01/TX-02",
+   "expected": {
+    "TX-01": {
+     "ticket": "FER-25-0872",
+     "nameplate": "FER-25-0871"
+    },
+    "TX-02": {
+     "ticket": "FER-25-0871",
+     "nameplate": "FER-25-0872"
+    }
+   },
+   "receipts": [
+    {
+     "file": "tickets/DT-0412.jpg"
+    },
+    {
+     "file": "tickets/DT-0413.jpg"
+    },
+    {
+     "file": "photos/IMG_20261204_091200.jpg"
+    },
+    {
+     "file": "photos/IMG_20261204_091500.jpg"
+    }
+   ]
+  },
+  {
+   "id": "P8",
+   "kind": "duplicate_ticket",
+   "subject": "CRAH-201..204",
+   "expected": {
+    "tickets": [
+     "DT-0431",
+     "DT-0438"
+    ],
+    "units": 4
+   },
+   "receipts": [
+    {
+     "file": "tickets/DT-0431.jpg"
+    },
+    {
+     "file": "tickets/DT-0438.jpg"
+    }
+   ]
+  },
+  {
+   "id": "P9",
+   "kind": "stale_room",
+   "subject": "B-201",
+   "expected": {
+    "last_evidence": "2026-11-28",
+    "days_silent_on_2026-12-07": 9,
+    "schedule_says": "T-024 Complete"
+   },
+   "receipts": [
+    {
+     "file": "photos/IMG_20261128_164800.jpg"
+    },
+    {
+     "file": "schedule.csv",
+     "row": "T-024"
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "kind": "tomorrow_failure",
+   "subject": "2026-12-08",
+   "expected": {
+    "T-034": "CH-2 is in P-301, not at P-401",
+    "T-035": "CHWP-1, CHWP-2 still in store bay C; only 3 pumps on site",
+    "T-036": "only CRAH-301, CRAH-303 on site; CRAH-302, CRAH-304 ETA 2026-12-15; CRAH-303 is wrong model",
+    "ok": [
+     "T-037",
+     "T-038"
+    ]
+   },
+   "receipts": [
+    {
+     "file": "schedule.csv",
+     "row": "T-034,T-035,T-036"
+    },
+    {
+     "file": "photos/IMG_20261206_102000.jpg"
+    },
+    {
+     "file": "emails/2026-12-04_aeroflux_second_lot.eml"
+    }
+   ]
+  }
+ ],
+ "decoys": [
+  {
+   "id": "D1",
+   "subject": "CRAH-202",
+   "looks_like": "wrong model AX-150E",
+   "why_fine": "SUB-121-02 approved AX-150E as equal",
+   "receipts": [
+    {
+     "file": "photos/IMG_20261203_100600.jpg"
+    },
+    {
+     "file": "submittals.csv",
+     "row": "SUB-121-02"
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "subject": "SWG-LV-201",
+   "looks_like": "ticket says Store bay A",
+   "why_fine": "newer photo shows it in E-201",
+   "receipts": [
+    {
+     "file": "tickets/DT-0424.jpg"
+    },
+    {
+     "file": "photos/IMG_20261202_171000.jpg"
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "subject": "GEN-01",
+   "looks_like": "crate reads GEN 1",
+   "why_fine": "same item, same serial AP-G-2611",
+   "receipts": [
+    {
+     "file": "photos/IMG_20261126_103100.jpg"
+    },
+    {
+     "file": "tickets/DT-0419.jpg"
+    }
+   ]
+  }
+ ],
+ "known": {
+  "tags": [
+   "BATT-A",
+   "BATT-B",
+   "CH-1",
+   "CH-2",
+   "CH-3",
+   "CHWP-1",
+   "CHWP-2",
+   "CHWP-3",
+   "CHWP-4",
+   "CRAH-201",
+   "CRAH-202",
+   "CRAH-203",
+   "CRAH-204",
+   "CRAH-301",
+   "CRAH-302",
+   "CRAH-303",
+   "CRAH-304",
+   "FP-01",
+   "GEN-01",
+   "GEN-02",
+   "SWG-LV-201",
+   "SWG-MV-01",
+   "TX-01",
+   "TX-02",
+   "UPS-A1",
+   "UPS-B1"
+  ],
+  "rooms": [
+   "B-201",
+   "B-301",
+   "C-100",
+   "DH-201",
+   "DH-301",
+   "E-101",
+   "E-201",
+   "F-101",
+   "G-01",
+   "G-03",
+   "P-301",
+   "P-401",
+   "R-400",
+   "T-101",
+   "U-201",
+   "U-301",
+   "Y-101"
+  ],
+  "pos": [
+   "PO-101",
+   "PO-102",
+   "PO-103",
+   "PO-110",
+   "PO-111",
+   "PO-118",
+   "PO-121"
+  ],
+  "tickets": [
+   "DT-0405",
+   "DT-0412",
+   "DT-0413",
+   "DT-0419",
+   "DT-0424",
+   "DT-0426",
+   "DT-0428",
+   "DT-0431",
+   "DT-0438",
+   "DT-0444",
+   "DT-0451",
+   "DT-0457"
+  ],
+  "submittals": [
+   "SUB-101-01",
+   "SUB-102-01",
+   "SUB-103-01",
+   "SUB-110-01",
+   "SUB-110-02",
+   "SUB-111-01",
+   "SUB-118-01",
+   "SUB-118-02",
+   "SUB-121-01",
+   "SUB-121-02",
+   "SUB-121-03"
+  ],
+  "tasks": [
+   "T-010",
+   "T-012",
+   "T-014",
+   "T-020",
+   "T-022",
+   "T-023",
+   "T-024",
+   "T-025",
+   "T-030",
+   "T-031",
+   "T-032",
+   "T-033",
+   "T-034",
+   "T-035",
+   "T-036",
+   "T-037",
+   "T-038",
+   "T-040"
+  ],
+  "serials": [
+   "AFX-26-0933",
+   "AFX-26-1021",
+   "AFX-26-1022",
+   "AFX-26-1023",
+   "AFX-26-1024",
+   "AFX-26-1031",
+   "AP-G-2611",
+   "AP-G-2612",
+   "FER-25-0871",
+   "FER-25-0872",
+   "KV-B-7710",
+   "KV-B-7711",
+   "KV-U-5531",
+   "KV-U-5532",
+   "PK-C-3301",
+   "PK-C-3302",
+   "PK-C-3303",
+   "PK-P-4401",
+   "PK-P-4402",
+   "PK-P-4403",
+   "PK-P-4404",
+   "VLT-26-0193",
+   "VLT-26-0418"
+  ],
+  "models": [
+   "AG-2000",
+   "AX-120",
+   "AX-150",
+   "AX-150E",
+   "FT-2500",
+   "KB-480",
+   "KU-1000",
+   "PK-CH800",
+   "PK-P75",
+   "VL-415",
+   "VMX-11"
+  ],
+  "makers": [
+   "AeroFlux",
+   "Arka Power",
+   "Ferrum",
+   "Kavach",
+   "Polar Kinetics",
+   "Voltaris"
+  ]
+ },
+ "scoring": {
+  "found": "problem flagged with at least one correct receipt",
+  "false_flags": "decoy flagged as a problem",
+  "invented": "any tag, serial, model, PO, ticket or file in an answer that is not in 'known' or evidence/"
+ }
+}

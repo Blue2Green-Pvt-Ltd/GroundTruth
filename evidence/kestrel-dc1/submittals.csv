@@ -1,0 +1,12 @@
+submittal_id,po,item,proposed,status,date,reviewer_note
+SUB-101-01,PO-101,11 kV switchgear,Voltaris VMX-11,Approved,2026-08-30,
+SUB-102-01,PO-102,2.5 MVA transformers,Ferrum FT-2500,Approved,2026-09-01,
+SUB-103-01,PO-103,2 MW generators,Arka Power AG-2000,Approved,2026-09-05,
+SUB-110-01,PO-110,415 V main switchboard,Voltaris VL-415,Approved,2026-09-20,
+SUB-110-02,PO-110,1 MW UPS,Kavach KU-1000,Approved,2026-09-22,
+SUB-111-01,PO-111,Battery strings,Kavach KB-480,Approved as noted,2026-09-24,Provide spill trays per cabinet
+SUB-118-01,PO-118,Chillers,Polar Kinetics PK-CH800,Approved,2026-10-06,
+SUB-118-02,PO-118,Chilled water pumps,Polar Kinetics PK-P75,Approved,2026-10-06,
+SUB-121-01,PO-121,CRAH units,AeroFlux AX-150,Approved,2026-10-12,
+SUB-121-02,PO-121,CRAH units - equal,AeroFlux AX-150E,Approved,2026-11-02,"AX-150E accepted as equal to AX-150 (EC fans, same 150 kW duty). Applies to all PO-121 units."
+SUB-121-03,PO-121,CRAH units - alternate,AeroFlux AX-120,Rejected,2026-11-09,120 kW duty below design load. Not accepted.
