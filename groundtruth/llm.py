@@ -25,6 +25,41 @@ def _client():
     return _CLIENT[0]
 
 
+def chat(contents, cfg, tag="agent"):
+    """One agent turn with tools. Cached on the exact conversation, so replaying a job is free and identical."""
+    from google.genai import types
+    blob = json.dumps({"m": config.MODEL, "c": [c.model_dump(mode="json", exclude_none=True) for c in contents],
+                       "sys": cfg.system_instruction, "tools": [getattr(t, "__name__", str(t)) for t in (cfg.tools or [])]},
+                      sort_keys=True, default=str)
+    path = os.path.join(config.CACHE, "llm", "chat-" + hashlib.sha256(blob.encode()).hexdigest()[:32] + ".json")
+    if os.path.exists(path):
+        hit = json.load(open(path, encoding="utf-8"))
+        USAGE.append({**hit["meta"], "cached": True, "tag": tag})
+        return types.GenerateContentResponse.model_validate(hit["out"]), hit["meta"]
+    with _lock:
+        wait = MIN_GAP - (time.time() - _last[0])
+        if wait > 0:
+            time.sleep(wait)
+        t0 = time.time()
+        for attempt in range(4):
+            try:
+                r = _client().models.generate_content(model=config.MODEL, contents=contents, config=cfg)
+                break
+            except Exception as e:
+                if ("429" in str(e) or "503" in str(e)) and attempt < 3:
+                    time.sleep(20 * (attempt + 1))
+                    continue
+                raise
+        _last[0] = time.time()
+    u = r.usage_metadata
+    meta = {"model": config.MODEL, "seconds": round(time.time() - t0, 2), "in_tokens": u.prompt_token_count or 0,
+            "out_tokens": (u.candidates_token_count or 0) + (u.thoughts_token_count or 0)}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump({"meta": meta, "out": r.model_dump(mode="json", exclude_none=True)}, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    USAGE.append({**meta, "cached": False, "tag": tag})
+    return r, meta
+
+
 def extract(prompt, schema, image=None, mime=None, text=None, tag=""):
     """Return (json_obj, meta). `schema` is a JSON-schema dict for structured output."""
     from google.genai import types

@@ -62,6 +62,14 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 - **Lessons:** (1) given bare codes, Gemini mapped "three pumps" to FP-01 (the fire pump); fixed by giving room names and item descriptions and recording an equipment type when no unit is named. (2) In wide shots with several units, Gemini invents nameplate characters (AX-150E read as "AX-150B"); code now ignores nameplate text from photos with 2+ units, close-ups only.
 - **First score:** 10/10 planted problems, 0/3 decoys flagged, 0 invented identifiers, 1 extra (an honest "can't match" on a label cut off by the frame). One full ingest: 40 model calls, ~44k in / 13k out tokens, ~91 s of model time; cached reruns take ~7 s and cost nothing.
 
+## Step 5: agent, MCP server, playbooks (5 Dec, night)
+
+- **Agent** (`groundtruth/agent.py`): Gemini 2.5 Flash tool loop over deterministic site tools; finishes by calling `final_answer`. Code verifies before anything leaves: cited receipts exist, identifiers and dates in each sentence appear in that sentence's receipts, drafted actions use only addresses/identifiers from the evidence.
+- **Caught in testing:** a date not in the cited receipt ("expected 2026-12-05" for CRAH-302) and an invented vendor address (`orders@aeroflux.example.com`). Both now blocked by code; the agent corrected itself to the real address.
+- **Approval is human-only:** `approve_action` / `approve_playbook` are not MCP tools. Actions and playbooks live in `state/journal.db`, separate from the rebuildable observation DB, and survive re-ingest.
+- **Added `po_status`** (ordered vs signed-for vs seen per PO line) after the agent missed CRAH-302/304 when asked "what have we ordered but not seen".
+- **Playbooks** store generalised steps (`<tag>` placeholders); reuse is detected by code from the steps taken.
+
 ## Open questions
 
 - Teammate's name, affiliation and strengths; split of work (suggested: one on agent + MCP server, one on phone app + blueprint + video).

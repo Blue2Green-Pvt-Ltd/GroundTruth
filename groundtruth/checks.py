@@ -92,7 +92,7 @@ def short_deliveries(s, dup_tickets):
             n_seen = min([len(seen)] + [st["quantity"] for st in said]) if said else len(seen)
             rec = []
             if po_line:
-                rec.append(rc(po_line["receipt"], f"{po_line['po']} orders {po_line['qty']} x {po_line['model']}"))
+                rec.append(rc(po_line["receipt"], f"{po_line['po']} orders {po_line['qty']} x {po_line['model']} ({', '.join(po_line['tags'])})"))
             rec.append(rc({**t["receipt"], "bbox": l.get("box")}, f"{t['ticket_no']} says {l['qty']} delivered, signed as received"))
             for f in photos:
                 n = len([x for x in s.sightings if x["receipt"]["file"] == f and x["tag"] in claimed])

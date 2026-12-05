@@ -2,8 +2,8 @@
 
 Kaya AI Grand Challenge, Edition 2 · Track 02 (Contextual Intelligence) · Professionals division.
 
-> Work in progress. Evidence pack, extractors and checks are done (10/10 planted problems found, 0 false flags);
-> the agent, MCP server and apps are next.
+> Work in progress. Evidence pack, extractors, checks, agent and MCP server are done (10/10 planted problems found,
+> 0 false flags); the phone app and dashboard are next.
 > Setup, models, cost and response time per run will be filled in here before submission.
 
 ## Run it
@@ -16,6 +16,34 @@ python tools/score.py          # score against the answer key (test runner only)
 
 Models: Gemini 2.5 Flash (tickets, photos, speech statements, email claims), Whisper `small` run locally (speech to text).
 A cold ingest makes 40 model calls (~44k input / ~13k output tokens, ~91 s of model time); reruns are cached and free.
+
+## Connect Amber (or Claude Desktop) over MCP
+
+Add to the MCP client's config (Claude Desktop: `claude_desktop_config.json`), with your own path:
+
+```json
+{"mcpServers": {"groundtruth": {"command": "python", "args": ["C:/path/to/kaya-ai-grand-challenge/run_mcp.py"]}}}
+```
+
+Tools: `ask` (any question or job in plain English), `site_state`, `room_brief`, `find_issues`, `tomorrow`,
+`deliveries`, `po_status`, `schedule`, `search_evidence`, `missions`, `propose_action`, `list_actions`, `playbooks`.
+Every tool returns `{answer, findings[], receipts[], confidence, needs_human}`; each receipt names an evidence file and
+where in it (page + box, table row, photo box, or audio seconds). `python tools/mcp_smoke.py` connects like a client and calls a few.
+
+**Approval stays with people.** Emails, RFIs and holds are only drafted (`propose_action`) into an approval queue.
+Approving an action or a playbook is not exposed over MCP, so no agent can approve its own drafts. An approved action
+runs exactly once (its id is an idempotency key), even if approved twice or replayed after a restart; in this demo
+"sending" writes to `outbox/`.
+
+**How the agent stays honest.** Gemini plans and calls the tools, then code checks the answer before it leaves:
+every cited receipt must exist; every tag, PO, ticket, serial and date in a sentence must appear in the receipts that
+sentence cites; drafted emails may only use addresses and identifiers found in the evidence. Anything that fails is
+flagged, confidence drops, and `needs_human` is set. New kinds of jobs solved in several steps are proposed as
+playbooks; a person approves them and the agent reuses them.
+
+Per question (Gemini 2.5 Flash, free tier): typically 3-5 model calls, 8k-30k input and under 0.5k output tokens,
+15-50 s (most of it the free tier's request spacing). At Gemini 2.5 Flash list prices that is under US$0.01 per question.
+Repeated questions are answered from the cache and journal instantly.
 
 ## The sample site (fictional)
 

@@ -3,7 +3,8 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 EVIDENCE = os.environ.get("GT_EVIDENCE", os.path.join(ROOT, "evidence", "kestrel-dc1"))
-DB = os.environ.get("GT_DB", os.path.join(ROOT, ".cache", "groundtruth.db"))
+DB = os.environ.get("GT_DB", os.path.join(ROOT, ".cache", "groundtruth.db"))          # observations: rebuildable
+JOURNAL = os.environ.get("GT_JOURNAL", os.path.join(ROOT, "state", "journal.db"))   # actions, playbooks, agent steps: never rebuilt
 CACHE = os.path.join(ROOT, ".cache")
 TODAY = os.environ.get("GT_TODAY", "2026-12-07")       # the story's "today"
 MODEL = os.environ.get("GT_MODEL", "gemini-2.5-flash")  # vision + language
