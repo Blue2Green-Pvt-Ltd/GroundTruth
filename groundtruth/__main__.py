@@ -1,5 +1,5 @@
 """python -m groundtruth ingest | check [--json]"""
-import json, sys
+import json, os, sys
 
 from . import checks, config
 from .store import Store
@@ -10,6 +10,13 @@ def main(argv):
     if cmd == "ingest":
         from .ingest import ingest
         ingest(fresh="--keep" not in argv)
+        return
+    if cmd == "reset-demo":   # clear phone uploads, approvals and playbooks so the demo can be replayed
+        import shutil
+        for d in (config.INBOX, os.path.join(config.ROOT, "outbox"), os.path.dirname(config.JOURNAL)):
+            shutil.rmtree(d, ignore_errors=True)
+        from .ingest import ingest
+        ingest(fresh=True)
         return
     st = Store()
     site, findings, ok = checks.run(st.observations())

@@ -2,11 +2,13 @@
 
 Kaya AI Grand Challenge, Edition 2 · Track 02 (Contextual Intelligence) · Professionals division.
 
-> Work in progress. Evidence pack, extractors, checks, agent and MCP server are done (10/10 planted problems found,
-> 0 false flags); the phone app and dashboard are next.
+> Work in progress. Evidence pack, extractors, checks, agent, MCP server, office dashboard and phone app are done
+> (10/10 planted problems found, 0 false flags). Video and deck are next.
 > Setup, models, cost and response time per run will be filled in here before submission.
 
 ## Run it
+
+`pip install -r requirements.txt`, put `GEMINI_API_KEY=...` in `.env`, then:
 
 ```
 python -m groundtruth ingest   # read every evidence file into the event store (.cache/groundtruth.db)
@@ -16,6 +18,23 @@ python tools/score.py          # score against the answer key (test runner only)
 
 Models: Gemini 2.5 Flash (tickets, photos, speech statements, email claims), Whisper `small` run locally (speech to text).
 A cold ingest makes 40 model calls (~44k input / ~13k output tokens, ~91 s of model time); reruns are cached and free.
+
+## Dashboard and phone app
+
+```
+python -m groundtruth.web        # office dashboard: http://localhost:8800   phone: http://<this-pc>:8800/m
+```
+
+- **Blueprint explorer**: every floor drawn from the drawings' vector layer, planned vs seen. Red = wrong, hollow red =
+  missing (never ordered), dashed = signed for / in store / not delivered, haze = blind spot, yellow pin = mission.
+  Click any room or unit for its receipts (photo with the box drawn, highlighted PDF row, audio at the second).
+- **Conflicts, Tomorrow, Approvals, Ask, Skills** tabs: the conflict board, tomorrow's failures tonight, the approval
+  queue (people approve here, never over MCP), the general agent, and the skill tree of approved playbooks.
+- **Phone** (`/m`): missions with the camera, talking rooms (`/m/room/P-301`, also behind each room's QR code, read aloud
+  by the phone), ask, approve. Mission photos go to `evidence/kestrel-dc1/inbox/`, are read, and the site is re-checked.
+- Demo mission photos: `assets/mission_photos/` (B-201 settles the 9-day blind spot; B-301 shows BATT-B's room empty,
+  which turns "can't confirm" into "vendor claim contradicted"). `python -m groundtruth reset-demo` clears uploads,
+  approvals and playbooks.
 
 ## Connect Amber (or Claude Desktop) over MCP
 

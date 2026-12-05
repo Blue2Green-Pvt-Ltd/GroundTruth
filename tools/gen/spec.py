@@ -275,3 +275,9 @@ VOICE_NOTES = [  # file stem, date-time, language, line (storekeeper, synthetic)
     ("VN_2026-11-26_1035", "2026-11-26 10:35", "en",
      "Generator crate for GEN one is in the generator yard. The label on the crate just says GEN 1. Second one is next to it."),
 ]
+
+# Photos a site worker takes on the phone for the two missions (demo only; not part of the evidence pack).
+MISSION_PHOTOS = [
+    ("2026-12-07 09:10", "PH-07", "B-201", "room", ["BATT-A"]),   # settles the 9-day blind spot
+    ("2026-12-07 09:25", "PH-07", "B-301", "bare", []),           # BATT-B's room is empty: vendor claim contradicted
+]

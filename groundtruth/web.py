@@ -1,0 +1,282 @@
+"""Web faces of GroundTruth: the office dashboard (/) and the phone app (/m). Same tools as the MCP server.
+
+    python -m groundtruth.web          # http://localhost:8800  (phone: http://<this-pc-ip>:8800/m)
+
+People approve actions and playbooks here (never over MCP).
+"""
+import io, json, os, re, time
+from datetime import datetime
+
+import fitz
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
+from PIL import Image, ImageDraw
+from pydantic import BaseModel
+
+from . import actions, agent, config, tools
+
+WEB = os.path.join(config.ROOT, "web")
+app = FastAPI(title="GroundTruth")
+app.mount("/static", StaticFiles(directory=WEB), name="static")
+
+
+def safe(rel):
+    p = os.path.abspath(os.path.join(config.EVIDENCE, rel))
+    if not p.startswith(os.path.abspath(config.EVIDENCE)) or not os.path.exists(p):
+        raise HTTPException(404, "no such evidence file")
+    return p
+
+
+# ------------------------------------------------------------------ pages
+@app.get("/", response_class=HTMLResponse)
+def dashboard():
+    return open(os.path.join(WEB, "index.html"), encoding="utf-8").read()
+
+
+@app.get("/m", response_class=HTMLResponse)
+@app.get("/m/room/{room}", response_class=HTMLResponse)
+def phone(room: str = ""):
+    return open(os.path.join(WEB, "m.html"), encoding="utf-8").read()
+
+
+@app.get("/evidence/{rel:path}")
+def evidence(rel: str):
+    return FileResponse(safe(rel))
+
+
+# ------------------------------------------------------------------ data
+def _free_spot(room, size, taken):
+    """Somewhere inside `room` (metres) for an item seen there but planned elsewhere, clear of planned items."""
+    x0, y0, w, h = room
+    iw, ih = size
+    best = None
+    for gx in range(int(w * 2)):
+        for gy in range(int(h * 2)):
+            x, y = x0 + 1 + gx * 0.5, y0 + 1 + gy * 0.5
+            if x + iw > x0 + w - 1 or y + ih > y0 + h - 1:
+                continue
+            if any(not (x + iw + 0.6 < a or a + c + 0.6 < x or y + ih + 0.6 < b or b + d + 0.6 < y) for a, b, c, d in taken):
+                continue
+            dist = abs(x + iw / 2 - (x0 + w / 2)) + abs(y + ih / 2 - (y0 + h / 2))
+            if best is None or dist < best[0]:
+                best = (dist, [round(x, 2), round(y, 2), iw, ih])
+    return best[1] if best else [x0 + 1, y0 + 1, iw, ih]
+
+
+@app.get("/api/blueprint")
+def blueprint():
+    st = tools.state()
+    s, fs = st["site"], st["findings"]
+    raised = [f for f in fs if f["severity"] in ("problem", "risk", "blind_spot")]
+    levels = {}
+    for o in s.by["plan_outline"]:
+        levels[o["level"]] = {"size": o["size_m"], "sheet": o["sheet"], "rooms": [], "items": [], "store": []}
+    blind_rooms = {r for f in fs if f["kind"] in ("stale_room", "unconfirmed") for r in f["rooms"]}
+    mission_rooms = {f["mission"]["room"]: f["mission"]["ask"] for f in fs if f.get("mission")}
+    for rid, r in s.rooms.items():
+        at, _ = s.last_evidence(rid)
+        days = (s.today - datetime.fromisoformat(at[:10]).date()).days if at else None
+        levels[r["level"]]["rooms"].append({
+            "id": rid, "name": r["name"], "rect": r["rect_m"], "last_evidence": at, "days_silent": days,
+            "blind": rid in blind_rooms, "mission": mission_rooms.get(rid),
+            "store": rid in config.STORE_ROOMS,
+            "issues": len([f for f in raised if rid in f["rooms"]])})
+    level_of_room = {rid: r["level"] for rid, r in s.rooms.items()}
+    taken = {}
+    for t, p in s.positions.items():
+        taken.setdefault(s.plan[t]["room"], []).append(p["rect_m"])
+    for tag, p in s.plan.items():
+        pos = s.positions.get(tag)
+        if not pos:
+            continue
+        loc = s.location(tag)
+        tf = [f for f in raised if tag in f["tags"] and f["kind"] != "tomorrow_failure"
+              and (f["kind"] != "short_delivery" or tag in f.get("missing", []))]
+        kinds = {f["kind"] for f in tf}
+        ticketed = bool(s.tickets_for(tag))
+        seen = bool(s.sightings_of(tag)) or any(tag in x.get("tags", []) and x["type"] in ("present", "arrived") for x in s.statements)
+        if "never_ordered" in kinds:
+            state = "never_ordered"
+        elif "unconfirmed" in kinds:
+            state = "unconfirmed"
+        elif loc and loc["room"] != p["room"] and not loc["in_store"] and seen:
+            state = "elsewhere"
+        elif loc and loc["in_store"] and seen:
+            state = "in_store"
+        elif loc and loc["room"] == p["room"] and seen:
+            state = "confirmed"
+        elif ticketed:
+            state = "ticket_only"   # signed for, never seen
+        else:
+            state = "not_delivered"
+        bad = state in ("never_ordered", "elsewhere") or kinds & {"wrong_model", "short_delivery", "swapped_serials", "serial_mismatch", "claim_contradicted"}
+        item = {"tag": tag, "item": p["item"], "room": p["room"], "rect": pos["rect_m"], "state": state,
+                "problem": bool(bad), "findings": [f["id"] for f in tf], "titles": [f["title"] for f in tf],
+                "seen": {"room": loc["room"], "at": loc["at"], "source": loc["source"]} if loc else None}
+        if state == "elsewhere":
+            sr = s.rooms[loc["room"]]
+            item["seen_rect"] = _free_spot(sr["rect_m"], pos["rect_m"][2:], taken.get(loc["room"], []))
+            item["seen_level"] = sr["level"]
+            taken.setdefault(loc["room"], []).append(item["seen_rect"])
+        if state == "in_store" and loc["room"] in level_of_room:
+            levels[level_of_room[loc["room"]]]["store"].append({"tag": tag, "room": loc["room"], "at": loc["at"]})
+        levels[s.rooms[p["room"]]["level"]]["items"].append(item)
+    counts = {}
+    for f in fs:
+        counts[f["severity"]] = counts.get(f["severity"], 0) + 1
+    return {"project": "Kestrel DC-1", "fictional": True, "today": config.TODAY, "levels": levels, "counts": counts}
+
+
+@app.get("/api/findings")
+def findings():
+    st = tools.state()
+    return {"today": config.TODAY, "findings": st["findings"], "tomorrow_ok": st["ok"]}
+
+
+@app.get("/api/tomorrow")
+def tomorrow():
+    return tools.tomorrow()
+
+
+@app.get("/api/missions")
+def missions():
+    return tools.missions()
+
+
+@app.get("/api/room/{room}")
+def room(room: str):
+    return tools.room_brief(room)
+
+
+@app.get("/api/item/{tag}")
+def item(tag: str):
+    return tools.site_state(tag=tag)
+
+
+class Ask(BaseModel):
+    question: str
+
+
+@app.post("/api/ask")
+async def ask(q: Ask):
+    r = await run_in_threadpool(agent.ask, q.question)
+    tools.state(refresh=True)
+    return r
+
+
+@app.post("/api/findings/{fid:path}/draft")
+def draft_from_finding(fid: str):
+    f = next((f for f in tools.state()["findings"] if f["id"] == fid), None)
+    if not f or not f.get("action"):
+        raise HTTPException(404, "this finding has no suggested action")
+    a = f["action"]
+    kind = {"draft_rfi": "rfi"}.get(a["type"], "email")
+    return actions.propose_action(kind, a["subject"], a["body"], to=a.get("to", "design team"), finding_id=fid)
+
+
+@app.get("/api/actions")
+def list_actions():
+    return actions.list_actions()
+
+
+@app.post("/api/actions/{aid}/{verb}")
+def act(aid: str, verb: str):
+    if verb not in ("approve", "reject"):
+        raise HTTPException(400)
+    return actions.approve_action(aid, approver="PM-01 (dashboard)", reject=verb == "reject")
+
+
+@app.get("/api/playbooks")
+def playbooks():
+    return actions.playbooks()
+
+
+@app.post("/api/playbooks/{pid}/approve")
+def approve_pb(pid: str):
+    return actions.approve_playbook(pid, approver="PM-01 (dashboard)")
+
+
+@app.get("/api/journal")
+def journal(limit: int = 40):
+    from .store import Store
+    ev = Store(config.JOURNAL).all()[-limit:]
+    return {"events": [{k: e.get(k) for k in ("seq", "at", "type", "job", "tool", "id", "question", "n", "args")} for e in ev]}
+
+
+# ------------------------------------------------------------------ receipts as pictures
+@app.get("/api/receipt.png")
+def receipt_png(file: str, bbox: str = "", page: int = 1, w: int = 900):
+    """A receipt rendered as an image: photo or ticket with its box drawn, or the PDF region highlighted."""
+    p = safe(file)
+    box = [float(v) for v in bbox.split(",")] if bbox else None
+    if p.lower().endswith(".pdf"):
+        pg = fitz.open(p)[page - 1]
+        if box:
+            r = fitz.Rect(box)
+            pg.draw_rect(r, color=(1, 0.2, 0.2), width=3)
+            clip = fitz.Rect(r.x0 - 120, r.y0 - 90, r.x1 + 120, r.y1 + 90) & pg.rect
+        else:
+            clip = pg.rect
+        zoom = min(3.0, w / clip.width)
+        png = pg.get_pixmap(matrix=fitz.Matrix(zoom, zoom), clip=clip).tobytes("png")
+        return Response(png, media_type="image/png", headers={"Cache-Control": "max-age=600"})
+    img = Image.open(p).convert("RGB")
+    if box:
+        d = ImageDraw.Draw(img)
+        lw = max(4, img.width // 200)
+        d.rectangle(box, outline=(255, 60, 60), width=lw)
+    img.thumbnail((w, w))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=85)
+    return Response(buf.getvalue(), media_type="image/jpeg", headers={"Cache-Control": "max-age=600"})
+
+
+@app.get("/api/qr/{room}.png")
+def qr(room: str, base: str = ""):
+    import segno
+    url = (base or "http://localhost:8800").rstrip("/") + f"/m/room/{room}"
+    buf = io.BytesIO()
+    segno.make(url, error="m").save(buf, kind="png", scale=8, border=2, dark="#0b1f3a")
+    return Response(buf.getvalue(), media_type="image/png")
+
+
+# ------------------------------------------------------------------ phone uploads (missions)
+@app.post("/api/upload")
+async def upload(photo: UploadFile = File(...), device: str = "PH-MOB"):
+    """A mission photo from the phone joins the evidence, is read, and the site is re-checked."""
+    from .ingest import ingest_file
+    before = {f["id"]: f for f in tools.state()["findings"]}
+    raw = await photo.read()
+    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    clock = time.strftime("%H%M%S")
+    when = f"{config.TODAY} {clock[:2]}:{clock[2:4]}"
+    name = f"IMG_{config.TODAY.replace('-', '')}_{clock}.jpg"
+    exif = Image.Exif()
+    exif[0x0110] = device
+    exif.get_ifd(0x8769)[0x9003] = when.replace("-", ":") + ":00"
+    exif[0x0132] = when.replace("-", ":") + ":00"
+    os.makedirs(config.INBOX, exist_ok=True)
+    path = os.path.join(config.INBOX, name)
+    img.save(path, quality=88, exif=exif)
+    try:
+        obs = await run_in_threadpool(ingest_file, path)
+    except Exception as e:   # unread photos must not sit in the evidence
+        os.remove(path)
+        return JSONResponse({"error": f"Couldn't read the photo: {e}. Nothing was saved; try again."}, status_code=502)
+    after = tools.state(refresh=True)["findings"]
+    now = {f["id"]: f for f in after}
+    return {"file": f"inbox/{name}", "read": [o for o in obs if o["kind"] in ("photo", "seen_object")],
+            "closed": [before[i]["title"] for i in before if i not in now],
+            "opened": [now[i]["title"] for i in now if i not in before]}
+
+
+def main():
+    import uvicorn
+    tools.state()
+    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("GT_PORT", "8800")), log_level="warning")
+
+
+if __name__ == "__main__":
+    main()

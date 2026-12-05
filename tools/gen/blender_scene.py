@@ -181,6 +181,11 @@ def build(s):
             bpy.ops.mesh.primitive_cylinder_add(radius=0.1, depth=0.5, location=(o["x"], back - 0.15, 1.0),
                                                 rotation=(math.radians(90), 0, 0))
             bpy.context.object.data.materials.append(mat("pipe", (0.7, 0.1, 0.1), 0.4, 0.3))
+        elif t == "tray":   # cable tray along the back wall
+            tr = mat("tray", (0.55, 0.56, 0.58), 0.4, 0.6)
+            box(0, back - 0.35, 2.7, 8.0, 0.4, 0.06, tr)
+            for dx in (-3.5, -1.2, 1.2, 3.5):
+                box(dx, back - 0.35, 2.76, 0.04, 0.04, 1.3, tr)
         elif t == "post":
             box(o["x"], o["y"], 0, 0.08, 0.08, 2.2, mat("post", (0.9, 0.75, 0.1), 0.5))
             plane(o["tex"], o["x"], o["y"] - 0.05, 2.0, 0.7)

@@ -46,7 +46,7 @@ def chat(contents, cfg, tag="agent"):
                 r = _client().models.generate_content(model=config.MODEL, contents=contents, config=cfg)
                 break
             except Exception as e:
-                if ("429" in str(e) or "503" in str(e)) and attempt < 3:
+                if any(c in str(e) for c in ("429", "503", "500", "UNAVAILABLE")) and attempt < 3:
                     time.sleep(20 * (attempt + 1))
                     continue
                 raise
@@ -92,7 +92,7 @@ def extract(prompt, schema, image=None, mime=None, text=None, tag=""):
                                                        response_json_schema=schema, temperature=0))
                 break
             except Exception as e:
-                if "429" in str(e) and attempt < 3:
+                if any(c in str(e) for c in ("429", "503", "500", "UNAVAILABLE")) and attempt < 3:
                     time.sleep(20 * (attempt + 1))
                     continue
                 raise

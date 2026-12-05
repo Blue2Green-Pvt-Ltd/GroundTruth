@@ -1,0 +1,11 @@
+# Python 3.10+. Whisper also needs PyTorch (CPU is fine) and an ffmpeg binary (set GT_FFMPEG if it is not the default path).
+google-genai>=1.60
+openai-whisper
+numpy
+pillow
+pymupdf
+mcp>=1.26
+fastapi
+uvicorn
+python-multipart
+segno

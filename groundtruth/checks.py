@@ -201,6 +201,21 @@ def unconfirmed(s):
             room = s.plan[tag]["room"]
             against = [st for st in s.statements if day(st["at"]) >= day(c["at"]) and
                        (room in st.get("rooms", []) or tag in st.get("tags", []))]
+            looked = [p for p in s.photos if s.room_of(p.get("room_sign")) == room and p["at"] and day(p["at"]) >= day(c["at"])]
+            if looked:   # someone photographed the room after the claimed delivery, and the unit is not in it
+                p = max(looked, key=lambda p: p["at"])
+                rec = [rc(c["receipt"], f"{c['from']}: delivered {c.get('date') or ''}"),
+                       rc(p["receipt"], f"{p['at']}: {room} photographed: {p['summary']}")]
+                rec += [rc(st["receipt"], f"{st['at']} {st['source']}: \"{st['english']}\"") for st in against]
+                out.append(F("claim_contradicted", "problem", tag, f"Vendor says {tag} was delivered; {room} is empty of it",
+                             f"The vendor says {tag} was delivered on {c.get('date') or c['at'][:10]}, but there is no signed ticket, and a photo "
+                             f"of {room} on {p['at']} does not show it ({p['summary']}). Treat {tag} as not delivered; ask the vendor for proof of delivery.",
+                             rec, 0.85, [tag], [room], needs_human=True,
+                             action={"type": "email", "to": c["from"], "subject": f"{tag}: no record of delivery on site",
+                                     "body": f"Your note says {tag} was delivered on {c.get('date') or c['at'][:10]}. We have no signed delivery "
+                                             f"note, and {room} was photographed on {p['at'][:10]} without it. Please send the signed delivery "
+                                             f"note or confirm the dispatch date."}))
+                continue
             rec = [rc(c["receipt"], f"{c['from']}: delivered {c.get('date') or ''}")]
             rec += [rc(st["receipt"], f"{st['at']} {st['source']}: \"{st['english']}\"") for st in against]
             out.append(F("unconfirmed", "blind_spot", tag, f"Can't confirm {tag} is on site",

@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {"name": "groundtruth-web", "runtimeExecutable": "python", "runtimeArgs": ["-m", "groundtruth.web"], "port": 8800}
+  ]
+}

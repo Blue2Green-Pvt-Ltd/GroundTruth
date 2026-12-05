@@ -50,7 +50,7 @@ def list_actions(state: str = "") -> dict:
     """The approval queue and action log: every drafted action with its status (awaiting_approval, done, rejected)."""
     st = Store(config.JOURNAL)
     acts = [{**a, "status": status(a["id"]), "proposed_at": a["at"]} for a in st.all("action_proposed")]
-    acts = [{k: a[k] for k in ("id", "kind", "subject", "to", "status", "proposed_at", "finding")} for a in acts
+    acts = [{k: a.get(k) for k in ("id", "kind", "subject", "to", "body", "status", "proposed_at", "finding")} for a in acts
             if not state or a["status"] == state]
     waiting = sum(a["status"] == "awaiting_approval" for a in acts)
     return _env(f"{len(acts)} actions, {waiting} awaiting approval: " + "; ".join(f"{a['id']} {a['kind']} \"{a['subject']}\" [{a['status']}]" for a in acts),

@@ -37,6 +37,8 @@ def files_of(item):
 
 
 def main():
+    if os.path.isdir(config.INBOX) and os.listdir(config.INBOX):
+        print(f"NOTE: {config.INBOX} holds phone uploads; run `python -m groundtruth reset-demo` to score the sample pack alone.")
     st = Store()
     _, findings, ok = checks.run(st.observations())
     raised = [f for f in findings if f["severity"] in RAISED]

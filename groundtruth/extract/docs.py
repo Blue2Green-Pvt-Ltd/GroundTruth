@@ -12,7 +12,7 @@ import fitz
 
 from .. import config, llm
 
-TAG = re.compile(r"^[A-Z]{1,5}-[A-Z]?\d{1,3}[A-Z]?\d?$")
+TAG = re.compile(r"^[A-Z]{1,5}(?:-[A-Z0-9]{1,4}){1,2}$")
 ROOM = re.compile(r"^[A-Z]{1,2}-\d{2,3}$")
 
 

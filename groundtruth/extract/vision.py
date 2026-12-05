@@ -98,4 +98,8 @@ def run():
         out += ticket(os.path.join(E, "tickets", name))
     for name in sorted(os.listdir(os.path.join(E, "photos"))):
         out += photo(os.path.join(E, "photos", name))
+    if os.path.isdir(config.INBOX):
+        for name in sorted(os.listdir(config.INBOX)):
+            if name.lower().endswith((".jpg", ".jpeg", ".png")):
+                out += photo(os.path.join(config.INBOX, name))
     return out

@@ -40,7 +40,7 @@ class Site:
         self.sheets = by["sheet"]
         self._tagkey = {key(t): t for t in self.plan}
         self._roomkey = {key(r): r for r in self.rooms}
-        self.store_yard = next((r for r, o in self.rooms.items() if "BAY" in o["name"].upper()), None)
+        self.store_yard = next((r for r, o in self.rooms.items() if "STORE" in o["name"].upper()), None)
         # ---- as seen
         self.tickets = [self._ticket(t) for t in by["ticket"]]
         self.photos = by["photo"]

@@ -31,3 +31,20 @@ def ingest(fresh=True, log=print):
                              "llm_seconds": round(sum(u["seconds"] for u in llm.USAGE), 1)})
     log(f"stored {new} observations in {time.time() - t0:.0f}s")
     return st
+
+
+def ingest_file(path):
+    """Read one new evidence file (e.g. a mission photo from the phone) into the store; returns its observations."""
+    st = Store()
+    rel = os.path.relpath(path, config.EVIDENCE).replace("\\", "/")
+    folder = rel.split("/")[0]
+    if folder in ("photos", "inbox"):
+        obs = vision.photo(path)
+    elif folder == "tickets":
+        obs = vision.ticket(path)
+    else:
+        raise ValueError(f"can't ingest {rel} on its own yet")
+    for o in obs:
+        key = "obs:" + hashlib.sha1(json.dumps(o, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        st.append("observation", o, key=key, source=o["receipt"]["file"])
+    return obs

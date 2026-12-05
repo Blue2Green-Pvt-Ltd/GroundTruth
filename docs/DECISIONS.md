@@ -70,6 +70,15 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 - **Added `po_status`** (ordered vs signed-for vs seen per PO line) after the agent missed CRAH-302/304 when asked "what have we ordered but not seen".
 - **Playbooks** store generalised steps (`<tag>` placeholders); reuse is detected by code from the steps taken.
 
+## Step 6: dashboard and phone app (5 Dec, late)
+
+- One Python process serves the dashboard (`/`), the phone app (`/m`) and the API; plain HTML/JS, no build step.
+- The blueprint is drawn from the drawings' own vector geometry (rooms and equipment positions in metres), not hand-made.
+- **Mission photos go to `evidence/kestrel-dc1/inbox/`**, never into the sample pack, so the scored pack stays fixed. `reset-demo` clears them.
+- **New check `claim_contradicted`**: a vendor's "delivered" claim with no ticket, followed by a photo of the planned room that doesn't show the unit, is raised as a problem (not just "can't confirm"), with a drafted email asking for proof of delivery.
+- Talking rooms read aloud with the phone's built-in speech (no ElevenLabs spend).
+- Added `segno` (free, pure Python) for room QR codes.
+
 ## Open questions
 
 - Teammate's name, affiliation and strengths; split of work (suggested: one on agent + MCP server, one on phone app + blueprint + video).

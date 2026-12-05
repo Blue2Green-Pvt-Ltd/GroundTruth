@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GroundTruth · Kestrel DC-1</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h26M12 12v17" stroke="currentColor" stroke-width="2"/><circle cx="21" cy="20" r="3.2" fill="#ff4d5e"/></svg></div>
+    <div><div class="name">GroundTruth</div><div class="tag">Amber, ask the site anything</div></div>
+  </div>
+  <div class="project"><b>Kestrel DC-1</b> <span class="fict">FICTIONAL SAMPLE PROJECT</span> <span id="today" class="muted"></span></div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <aside class="rail">
+    <h3>Building</h3>
+    <div id="stack" class="stack"></div>
+    <h3>Missions <span class="muted small">one photo settles it</span></h3>
+    <div id="missions"></div>
+    <h3>Legend</h3>
+    <div class="legend">
+      <div><i class="lg confirmed"></i>Seen where planned</div>
+      <div><i class="lg elsewhere"></i>Seen in the wrong place</div>
+      <div><i class="lg ghost"></i>Where the drawing wants it</div>
+      <div><i class="lg missing"></i>Missing: never ordered</div>
+      <div><i class="lg ticket"></i>Signed for, never seen</div>
+      <div><i class="lg store"></i>On site, still in store</div>
+      <div><i class="lg notdel"></i>Not delivered yet</div>
+      <div><i class="lg blind"></i>Blind spot: can't see it</div>
+      <div><i class="lg pin"></i>Mission</div>
+    </div>
+  </aside>
+  <section class="canvas">
+    <div class="canvas-head">
+      <div id="levelTitle" class="level-title"></div>
+      <div class="layers" id="layers"></div>
+      <div class="zoom"><button data-z="in">+</button><button data-z="out">−</button><button data-z="fit">Fit</button></div>
+    </div>
+    <svg id="bp" class="bp"></svg>
+    <div id="tip" class="tip"></div>
+  </section>
+  <aside class="panel">
+    <nav class="tabs" id="tabs">
+      <button data-tab="detail" class="on">Detail</button>
+      <button data-tab="board">Conflicts</button>
+      <button data-tab="tomorrow">Tomorrow</button>
+      <button data-tab="approvals">Approvals <span id="apprN" class="badge"></span></button>
+      <button data-tab="ask">Ask</button>
+      <button data-tab="skills">Skills</button>
+    </nav>
+    <div class="tab on" id="tab-detail"></div>
+    <div class="tab" id="tab-board"></div>
+    <div class="tab" id="tab-tomorrow"></div>
+    <div class="tab" id="tab-approvals"></div>
+    <div class="tab" id="tab-ask">
+      <div class="ask">
+        <textarea id="q" rows="3" placeholder="Ask anything about the site, or give a job…"></textarea>
+        <div class="examples" id="examples"></div>
+        <button id="send" class="primary">Ask GroundTruth</button>
+      </div>
+      <div id="answer"></div>
+    </div>
+    <div class="tab" id="tab-skills"></div>
+  </aside>
+</main>
+<div id="lightbox" class="lightbox"><img id="lbimg"><div id="lbcap"></div></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

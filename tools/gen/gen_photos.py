@@ -173,6 +173,10 @@ def shot_for(i, when, device, room, kind, subjects):
         objs.append(crate("GEN-02", 5.3, 0.9, size=(4.6, 1.9, 2.3)))
         sign["x"] = -2.8; sign["z"] = 3.2
         cam = {"loc": (1.2, -6.0, 1.7), "look": (0.0, 0.0, 1.4), "lens": 24}
+    elif kind == "bare":   # an empty room: only the sign and a cable tray
+        objs.append({"type": "tray", "x": 0.0, "y": 0.0})
+        sign["x"] = 0.8; sign["z"] = 1.85
+        cam = {"loc": (0.6, -5.5, 1.6), "look": (0.0, 0.0, 1.3), "lens": 24}
     elif kind == "empty":
         objs.append({"type": "plinth", "x": 0.0, "y": 0.0, "w": 2.4, "d": 1.4, "h": 0.25})
         objs.append({"type": "pipestub", "x": -0.6, "y": 0.0})
@@ -212,7 +216,22 @@ def finish(shot):
     return name
 
 
+def missions():
+    """Render the demo mission photos to assets/mission_photos/ (they are uploaded from the phone in the demo)."""
+    global OUT
+    OUT = os.path.join(ROOT, "assets", "mission_photos")
+    shots = [shot_for(100 + i, *p) for i, p in enumerate(S.MISSION_PHOTOS)]
+    os.makedirs(os.path.join(CACHE, "raw"), exist_ok=True)
+    plan = os.path.join(CACHE, "shots.json")
+    json.dump(shots, open(plan, "w"), indent=1)
+    subprocess.run([BLENDER, "-b", "--factory-startup", "-P", os.path.join(os.path.dirname(__file__), "blender_scene.py"), "--", plan], check=True)
+    for s in shots:
+        print(s["room"], "->", finish(s))
+
+
 def main():
+    if "--missions" in sys.argv:
+        return missions()
     only = {int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")} if "--only" in sys.argv else None
     shots = [shot_for(i, *p) for i, p in enumerate(S.PHOTOS, 1)]
     todo = [s for s in shots if only is None or s["i"] in only]

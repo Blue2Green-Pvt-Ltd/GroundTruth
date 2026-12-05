@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061428">
+<title>GroundTruth · site</title>
+<style>
+:root { --bg:#061428; --card:#0c2244; --line:#1b3a66; --text:#dce9f8; --muted:#7f9bbd; --cyan:#5cc8ff; --red:#ff4d5e; --amber:#ffb020; --green:#3ddc97; --pin:#ffd60a; --haze:#9b8cff; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; padding-bottom: 76px; }
+header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: #061428f2; z-index: 3; }
+header b { font-size: 18px; } header .p { font-size: 12px; color: var(--muted); } header .f { margin-left: auto; font: 600 9px monospace; color: #ffb3ba; border: 1px solid #ff4d5e66; padding: 2px 5px; border-radius: 3px; }
+main { padding: 14px; }
+h1 { font-size: 22px; margin: 4px 0 2px; } h1 .id { color: var(--cyan); font-family: monospace; }
+h3 { font: 600 11px monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+.card.m { border-color: #ffd60a66; } .card.m b { color: var(--pin); }
+.card.problem { border-left: 4px solid var(--red); } .card.risk { border-left: 4px solid var(--amber); } .card.blind_spot { border-left: 4px solid var(--haze); }
+.muted { color: var(--muted); font-size: 13px; }
+.big { display: block; width: 100%; padding: 15px; border-radius: 10px; border: 0; font: 600 16px inherit; margin-top: 10px; background: #2b7fff; color: #fff; text-align: center; }
+.big.y { background: var(--pin); color: #000; } .big.g { background: #13452f; border: 1px solid #2c8a5f; color: #fff; } .big.r { background: #4a1820; border: 1px solid #8a2c3a; color: #fff; }
+.row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+.row .t { font-family: monospace; color: var(--cyan); font-weight: 600; }
+.st { font: 600 11px monospace; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+.st.here { background: #3ddc9733; color: #8ff0c3; } .st.store { background: #ffb02033; color: #ffd27a; } .st.away { background: #ff4d5e33; color: #ff9aa4; } .st.none { background: #ffffff14; color: var(--muted); }
+nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #0a1d38; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 4; }
+nav a { flex: 1; text-align: center; padding: 10px 0 12px; color: var(--muted); text-decoration: none; font-size: 12px; }
+nav a.on { color: var(--cyan); } nav a i { display: block; font-style: normal; font-size: 20px; }
+textarea, input[type=text] { width: 100%; background: #071a33; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit; }
+.ans { white-space: pre-wrap; }
+.rc { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.rc img { width: 84px; height: 62px; object-fit: cover; border-radius: 6px; flex: none; background: #000; }
+.rc .f { font-family: monospace; font-size: 11px; color: var(--muted); }
+.thinking { color: var(--muted); padding: 10px 0; }
+.conf { font-size: 13px; color: var(--muted); margin-top: 8px; } .human { color: var(--amber); font-weight: 600; }
+.mail { white-space: pre-wrap; font-size: 14px; background: #071a33; border-radius: 8px; padding: 10px; margin-top: 8px; }
+.ok { color: var(--green); } .bad { color: #ff9aa4; }
+</style>
+</head>
+<body>
+<header><div><b>GroundTruth</b><div class="p">Kestrel DC-1 · <span id="today"></span></div></div><span class="f">FICTIONAL</span></header>
+<main id="main"></main>
+<nav id="nav">
+  <a href="#missions" data-v="missions"><i>📍</i>Missions</a>
+  <a href="#rooms" data-v="rooms"><i>🚪</i>Rooms</a>
+  <a href="#ask" data-v="ask"><i>💬</i>Ask</a>
+  <a href="#approve" data-v="approve"><i>✅</i>Approve</a>
+</nav>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const api = async (p, o) => { const r = await fetch(p, o); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+const M = $("#main");
+const rc = r => { const ext = (r.file || "").split(".").pop();
+  const q = new URLSearchParams({ file: r.file, w: 300 }); if (r.bbox) q.set("bbox", r.bbox.join(",")); if (r.page) q.set("page", r.page);
+  const img = ["jpg", "pdf", "png"].includes(ext) ? `<img src="/api/receipt.png?${q}">` : "";
+  return `<div class="rc">${img}<div>${esc(r.says || r.quote || "")}<div class="f">${esc(r.file)}${r.t ? " @ " + r.t[0].toFixed(0) + "s" : ""}</div></div></div>`; };
+const conf = (c, h) => `<div class="conf">confidence ${Math.round(c * 100)}%${h ? ' · <span class="human">needs a person</span>' : ""}</div>`;
+function say(text) { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-IN"; u.rate = 1; speechSynthesis.speak(u); }
+
+async function missions() {
+  const m = await api("/api/missions");
+  M.innerHTML = `<h1>Missions</h1><div class="muted">One photo each. Only what would settle something expensive.</div>` +
+    (m.missions.map((x, i) => `<div class="card m"><b>${esc(x.room)}</b> · ₹${(x.stake_inr / 1e5).toFixed(1)} lakh at stake<div style="margin:6px 0">${esc(x.ask)}</div>
+      <div class="muted">Why: ${esc(x.why)}</div>
+      <label class="big y">📷 Take the photo<input type="file" accept="image/*" capture="environment" data-i="${i}" hidden></label><div id="up${i}"></div></div>`).join("")
+     || `<div class="card">Nothing needs a photo right now.</div>`);
+  document.querySelectorAll("input[type=file]").forEach(inp => inp.onchange = async () => {
+    const out = $("#up" + inp.dataset.i); if (!inp.files[0]) return;
+    out.innerHTML = `<div class="thinking">Reading the photo…</div>`;
+    const fd = new FormData(); fd.append("photo", inp.files[0]);
+    try {
+      const r = await api("/api/upload", { method: "POST", body: fd });
+      const ph = r.read.find(o => o.kind === "photo") || {};
+      const objs = r.read.filter(o => o.kind === "seen_object");
+      out.innerHTML = `<div class="mail">Room sign: ${esc(ph.room_sign || "not visible")}\n${objs.map(o => `• ${esc(o.object)} ${esc(o.tag_text || "")} ${esc(o.model || "")} ${esc(o.serial || "")}`).join("\n") || "No equipment readable."}\n${esc(ph.summary || "")}</div>
+        ${r.closed.map(t => `<div class="ok">✓ settled: ${esc(t)}</div>`).join("")}${r.opened.map(t => `<div class="bad">! new: ${esc(t)}</div>`).join("")}
+        ${!r.closed.length && !r.opened.length ? `<div class="muted">Saved as evidence. Nothing changed: it didn't settle the question. ${ph.room_sign ? "" : "Get the room sign in the frame."}</div>` : ""}`;
+    } catch (e) { out.innerHTML = `<div class="bad">${esc(e.message)}</div>`; }
+  });
+}
+async function rooms() {
+  const b = await api("/api/blueprint");
+  const all = Object.entries(b.levels).flatMap(([lv, L]) => L.rooms.map(r => ({ ...r, lv }))).sort((a, b) => a.lv.localeCompare(b.lv));
+  M.innerHTML = `<h1>Rooms</h1><div class="muted">Or scan the QR sticker on the door.</div>` + all.map(r =>
+    `<a class="row" style="color:inherit;text-decoration:none" href="/m/room/${esc(r.id)}"><span><span class="t">${esc(r.id)}</span> ${esc(r.name.toLowerCase())}</span><span>${r.issues ? `<span class="st away">${r.issues}</span>` : ""}${r.blind ? ' <span class="st none">blind</span>' : ""} ›</span></a>`).join("");
+}
+async function room(id) {
+  M.innerHTML = `<div class="thinking">Asking ${esc(id)}…</div>`;
+  const r = await api("/api/room/" + encodeURIComponent(id));
+  const cls = s => s === "here" ? "here" : s.startsWith("in store") ? "store" : s === "not on site" ? "none" : "away";
+  const wrong = r.findings.filter(f => f.severity !== "settled");
+  M.innerHTML = `<h1><span class="id">${esc(r.room)}</span></h1><div class="muted">${esc(r.answer.split(".")[0])}</div>
+    <button class="big" id="speak">🔊 Hear this room</button>
+    <h3>Should be here</h3>${r.items.map(i => `<div class="row"><span><span class="t">${esc(i.tag)}</span><br><span class="muted">${esc(i.item)}</span></span><span class="st ${cls(i.status)}">${esc(i.status)}</span></div>`).join("") || '<div class="muted">No scheduled equipment.</div>'}
+    ${r.strangers.map(t => `<div class="row"><span class="t">${esc(t)}</span><span class="st away">here, but planned elsewhere</span></div>`).join("")}
+    <h3>What's wrong</h3>${wrong.map(f => `<div class="card ${f.severity}"><b>${esc(f.title)}</b><div class="muted" style="margin-top:4px">${esc(f.answer)}</div>${conf(f.confidence, f.needs_human)}</div>`).join("") || '<div class="muted">Nothing open.</div>'}
+    <h3>Next</h3><div class="muted">${esc((r.answer.match(/Next: (.*)$/) || [, "Nothing scheduled."])[1])}</div>
+    <h3>Last evidence from inside</h3><div class="muted">${esc(r.last_evidence || "none")}</div>
+    <h3>Receipts</h3>${r.receipts.slice(0, 8).map(rc).join("")}`;
+  $("#speak").onclick = () => say(`${r.room}. ${r.answer} ${wrong.map(f => f.title).join(". ")}`);
+}
+function ask() {
+  M.innerHTML = `<h1>Ask the site</h1><textarea id="q" rows="3" placeholder="e.g. Where is CH-2?"></textarea>
+    <button class="big" id="go">Ask</button>${"webkitSpeechRecognition" in window || "SpeechRecognition" in window ? '<button class="big g" id="mic">🎤 Speak</button>' : ""}<div id="a"></div>`;
+  $("#go").onclick = async () => {
+    const q = $("#q").value.trim(); if (!q) return;
+    $("#a").innerHTML = `<div class="thinking">Checking the site…</div>`;
+    const r = await api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
+    $("#a").innerHTML = `<div class="card"><div class="ans">${esc(r.answer)}</div>${conf(r.confidence, r.needs_human)}${(r.flags || []).map(f => `<div class="bad">⚠ ${esc(f)}</div>`).join("")}</div><h3>Receipts</h3>${r.receipts.map(rc).join("")}`;
+  };
+  const mic = $("#mic");
+  if (mic) mic.onclick = () => { const R = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); R.lang = "en-IN";
+    R.onresult = e => { $("#q").value = e.results[0][0].transcript; $("#go").click(); }; R.start(); mic.textContent = "Listening…"; R.onend = () => mic.textContent = "🎤 Speak"; };
+}
+async function approve() {
+  const r = await api("/api/actions");
+  const w = r.actions.filter(a => a.status === "awaiting_approval");
+  M.innerHTML = `<h1>Approve</h1><div class="muted">Nothing is sent until you approve it. Each action runs once.</div>` +
+    (w.map(a => `<div class="card"><b>${esc(a.kind.toUpperCase())}</b> · ${esc(a.subject)}<div class="muted">To: ${esc(a.to || "site team")}</div><div class="mail">${esc(a.body)}</div>
+      <button class="big g" data-a="${a.id}" data-v="approve">Approve and send</button><button class="big r" data-a="${a.id}" data-v="reject">Reject</button></div>`).join("") || `<div class="card">Nothing waiting.</div>`);
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { b.disabled = true; await api(`/api/actions/${b.dataset.a}/${b.dataset.v}`, { method: "POST" }); approve(); });
+}
+function route() {
+  const roomId = (location.pathname.match(/^\/m\/room\/(.+)$/) || [])[1];
+  const v = location.hash.slice(1) || (roomId ? "" : "missions");
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v || (!v && roomId && a.dataset.v === "rooms")));
+  if (!v && roomId) return room(decodeURIComponent(roomId));
+  if (location.pathname !== "/m") { location.href = "/m#" + v; return; }
+  ({ missions, rooms, ask, approve })[v]();
+}
+window.onhashchange = route;
+api("/api/blueprint").then(b => $("#today").textContent = b.today);
+route();
+</script>
+</body>
+</html>
