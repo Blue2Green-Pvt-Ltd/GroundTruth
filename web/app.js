@@ -106,7 +106,7 @@ function renderBlueprint() {
     const g = el("g", { class: `item ${cls}` + (SEL === "item:" + it.tag ? " sel" : ""), "data-tag": it.tag }, ghost ? gGhost : gItems);
     el("rect", { class: "b", x, y, width: w, height: h, rx: .12 }, g);
     const tx = el("text", { class: "t", x: x + w / 2, y: y + h / 2 + .22, "text-anchor": "middle" }, g); tx.textContent = it.tag;
-    if (w < 2.2) { tx.setAttribute("y", y + h + .75); tx.setAttribute("style", "fill:#e8f3ff"); }
+    if (it.tag.length * .5 > w) { tx.setAttribute("y", y + h + .85); tx.setAttribute("style", "fill:#e8f3ff"); }
     if (it.state === "never_ordered") {
       const m = el("text", { x: x + w / 2, y: y - .9, fill: "#ff9aa4", "font-size": .85, "text-anchor": "middle", "font-weight": 700 }, g); m.textContent = "MISSING · NEVER ORDERED";
     }
@@ -340,4 +340,13 @@ async function boot() {
   $("#tab-detail").innerHTML = `<h2>Two sites, one gap</h2><div class="ans">Click any room or piece of equipment on the blueprint. Red is wrong, hollow red is missing, haze is where GroundTruth can't see. Every answer carries its receipts.</div>
     <h4>Biggest problems</h4>${FIND.filter(f => f.severity === "problem").slice(0, 3).map(f => findingCard(f)).join("")}`;
 }
-boot();
+// Deep links (for demos and screenshots): #level=L1&item=CH-2&room=P-301&tab=board&ask=question
+async function deepLink() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("level")) go(h.get("level"));
+  if (h.get("item")) { const it = allItems().find(i => i.tag === h.get("item")); if (it && !h.get("level")) go(it.state === "elsewhere" ? it.seen_level : levelOfRoom(it.room)); await showItem(h.get("item")); }
+  if (h.get("room")) { if (!h.get("level")) go(levelOfRoom(h.get("room"))); await showRoom(h.get("room")); }
+  if (h.get("tab")) { tab(h.get("tab")); if (h.get("tab") === "approvals") loadApprovals(); if (h.get("tab") === "skills") loadSkills(); }
+  if (h.get("ask")) { tab("ask"); $("#q").value = h.get("ask"); $("#send").click(); }
+}
+boot().then(deepLink);

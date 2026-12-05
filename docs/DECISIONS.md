@@ -79,6 +79,13 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 - Talking rooms read aloud with the phone's built-in speech (no ElevenLabs spend).
 - Added `segno` (free, pure Python) for room QR codes.
 
+## Step 8a: pitch deck (5 Dec, night)
+
+- 10-slide deck as a Claude artifact (private until shared): https://claude.ai/artifact/BBs6S37NYkLeLKLqLABYtj . Downloads as PDF or PPTX for Devpost.
+- Story: problem → two sites → blueprint → ask with receipts → tomorrow's failures → on site (missions, talking rooms) → LLM reads / code compares / people approve → results → what's next.
+- Placeholders to fill before submitting: teammate name, affiliations (cover, last slide), repo URL (last slide).
+- Screenshots in `assets/deck/` come from the real app (headless Chrome; dashboard deep links like `/#item=CH-2`, `/#tab=tomorrow`, `/#ask=…`).
+
 ## Open questions
 
 - Teammate's name, affiliation and strengths; split of work (suggested: one on agent + MCP server, one on phone app + blueprint + video).
