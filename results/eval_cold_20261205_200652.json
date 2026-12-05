@@ -1,0 +1,53 @@
+{
+ "kind": "cold",
+ "ingest": {
+  "seconds": 360.0,
+  "records": 230,
+  "model": "gemini-2.5-flash",
+  "llm_calls": 40,
+  "live_calls": 40,
+  "in_tokens": 43758,
+  "out_tokens": 13074,
+  "llm_seconds": 70.5
+ },
+ "score": {
+  "found": 10,
+  "of": 10,
+  "per_problem": {
+   "P1": true,
+   "P2": true,
+   "P3": true,
+   "P4": true,
+   "P5": true,
+   "P6": true,
+   "P7": true,
+   "P8": true,
+   "P9": true,
+   "P10": true
+  },
+  "false_flags": 0,
+  "false_flag_detail": {},
+  "invented": [],
+  "extra": [
+   "Can't match \"SWG-LV-20\" to the plan"
+  ],
+  "run": {
+   "seq": 231,
+   "at": "2026-12-05T20:06:22",
+   "type": "ingest_run",
+   "key": null,
+   "source": null,
+   "seconds": 360.0,
+   "records": 230,
+   "model": "gemini-2.5-flash",
+   "llm_calls": 40,
+   "live_calls": 40,
+   "in_tokens": 43758,
+   "out_tokens": 13074,
+   "llm_seconds": 70.5
+  }
+ },
+ "same_findings_as_earlier_run": true,
+ "only_in_earlier_run": [],
+ "only_in_cold_run": []
+}

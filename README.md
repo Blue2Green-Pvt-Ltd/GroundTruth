@@ -17,7 +17,12 @@ python tools/score.py          # score against the answer key (test runner only)
 ```
 
 Models: Gemini 2.5 Flash (tickets, photos, speech statements, email claims), Whisper `small` run locally (speech to text).
-A cold ingest makes 40 model calls (~44k input / ~13k output tokens, ~91 s of model time); reruns are cached and free.
+A cold read of the whole evidence pack makes 40 model calls (~44k input / ~13k output tokens), about 6 minutes on a laptop
+on the free tier (≈ US$0.05 at Gemini 2.5 Flash list prices); reruns are cached and free.
+
+**Accuracy (cold run, see `docs/RESULTS.md`):** 10/10 planted problems found, 0/3 decoys flagged, 0 invented identifiers;
+the agent answered 13/13 plain-English test questions correctly after one fix (11/13 on the first run; both failures are documented).
+Reproduce with `python tools/eval.py all`.
 
 ## Dashboard and phone app
 
@@ -60,8 +65,8 @@ sentence cites; drafted emails may only use addresses and identifiers found in t
 flagged, confidence drops, and `needs_human` is set. New kinds of jobs solved in several steps are proposed as
 playbooks; a person approves them and the agent reuses them.
 
-Per question (Gemini 2.5 Flash, free tier): typically 3-5 model calls, 8k-30k input and under 0.5k output tokens,
-15-50 s (most of it the free tier's request spacing). At Gemini 2.5 Flash list prices that is under US$0.01 per question.
+Per question (Gemini 2.5 Flash, free tier, 13-question test set): median 22 s, mean 3.5 model calls, ~10.7k input and
+~0.2k output tokens (most of the time is the free tier's request spacing); ≈ US$0.004 per question at list prices.
 Repeated questions are answered from the cache and journal instantly.
 
 ## The sample site (fictional)

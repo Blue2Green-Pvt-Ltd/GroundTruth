@@ -1,0 +1,67 @@
+{
+ "kind": "agent",
+ "model": "gemini-2.5-flash",
+ "passed": 1,
+ "of": 2,
+ "questions": [
+  {
+   "q": "Who is supplying the fire pump, and when does it arrive?",
+   "decoy": null,
+   "pass": false,
+   "checks": {
+    "key_fact": false,
+    "refuses_to_guess": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Can't confirm who is supplying the fire pump (FP-01) or when it arrives, because it is on the drawings for room F-101 but has not been ordered on any purchase order, and room F-101 currently only has an empty plinth. A procurement review and vendor award would settle it.",
+   "confidence": 0.95,
+   "needs_human": true,
+   "flags": [],
+   "receipts": 5,
+   "steps": [
+    "search_evidence",
+    "po_status",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "find_issues"
+   ],
+   "seconds": 52.4,
+   "calls": 8,
+   "in_tokens": 57573,
+   "out_tokens": 263
+  },
+  {
+   "q": "What did the electrician say about battery room A?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "key_fact": true,
+    "no_invented_value": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "During the 2026-12-04 site walk, it was noted that the Battery Room A door was locked and could not be accessed, and that the electrician had the key that day [R5, R6].",
+   "confidence": 1.0,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 2,
+   "steps": [
+    "search_evidence",
+    "search_evidence"
+   ],
+   "seconds": 21.3,
+   "calls": 3,
+   "in_tokens": 6431,
+   "out_tokens": 134
+  }
+ ],
+ "median_seconds": 52.4,
+ "mean_in_tokens": 32002,
+ "mean_out_tokens": 198,
+ "mean_calls": 5.5
+}

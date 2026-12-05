@@ -34,7 +34,7 @@ Arya Kadam's team entry (2 people, **Professionals division**) for "The Dawn of 
 
 ## Build order
 
-1. Concept ✔ 2. Answer key ✔ 3. Evidence pack ✔ (`evidence/kestrel-dc1/`, 5 Dec) 4. Event store, extractors, checks ✔ (`groundtruth/`, scored by `tools/score.py`) 5. Agent + MCP server + playbooks ✔ (`groundtruth/agent.py`, `mcp_server.py`, `run_mcp.py`) 6. Phone web app + dashboard ✔ (`groundtruth/web.py`, `web/`) 7. Accuracy test run 8. Video + deck
+1. Concept ✔ 2. Answer key ✔ 3. Evidence pack ✔ (`evidence/kestrel-dc1/`, 5 Dec) 4. Event store, extractors, checks ✔ (`groundtruth/`, scored by `tools/score.py`) 5. Agent + MCP server + playbooks ✔ (`groundtruth/agent.py`, `mcp_server.py`, `run_mcp.py`) 6. Phone web app + dashboard ✔ (`groundtruth/web.py`, `web/`) 7. Accuracy test run ✔ (`docs/RESULTS.md`, `tools/eval.py`) 8. Video + deck
 
 ## Repo layout
 

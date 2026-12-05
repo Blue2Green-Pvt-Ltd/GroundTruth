@@ -84,8 +84,13 @@ def ask(question: str, fresh: bool = False, log=lambda *a: None) -> dict:
     contents = [types.Content(role="user", parts=[types.Part(text=question)])]
     reg = {"n": 0, "by_key": {}, "by_id": {}, "findings": {}}
     steps, final, seen_text, t0, calls0 = [], None, [], time.time(), len(llm.USAGE)
+    last = cfg.model_copy(update={"tool_config": types.ToolConfig(function_calling_config=types.FunctionCallingConfig(
+        mode="ANY", allowed_function_names=["final_answer"]))})
     for n in range(MAX_STEPS):
-        r, meta = llm.chat(contents, cfg)
+        if n == MAX_STEPS - 1:   # out of steps: conclude from what was found, never loop forever
+            contents.append(types.Content(role="user", parts=[types.Part(text=
+                "Step limit reached. Call final_answer now using only what the tools returned; say what you could not confirm.")]))
+        r, meta = llm.chat(contents, last if n == MAX_STEPS - 1 else cfg)
         cand = r.candidates[0].content
         contents.append(cand)
         fcs = [p.function_call for p in cand.parts or [] if p.function_call]
