@@ -1,0 +1,135 @@
+"""The two sites: as planned (drawings, POs, schedule, submittals) and as seen (photos, tickets,
+recordings, emails), built from observations by plain code. No model calls in this file."""
+import re
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+
+from . import config
+
+
+def key(s):
+    """Normalise an identifier so 'GEN 1', 'GEN-01' and 'gen1' compare equal."""
+    s = re.sub(r"[^A-Z0-9]", "", (s or "").upper())
+    return re.sub(r"(?<![0-9])0+(?=[0-9])", "", s)
+
+
+def day(s):
+    return date.fromisoformat(s[:10]) if s else None
+
+
+def ts(s):
+    return datetime.fromisoformat(s if len(s) > 10 else s + " 00:00") if s else None
+
+
+class Site:
+    def __init__(self, observations, today=None):
+        self.today = day(today or config.TODAY)
+        self.obs = observations
+        by = defaultdict(list)
+        for o in observations:
+            by[o["kind"]].append(o)
+        self.by = by
+        # ---- as planned
+        self.rooms = {o["room"]: o for o in by["plan_room"]}
+        self.plan = {o["tag"]: o for o in by["plan_item"]}
+        self.positions = {o["tag"]: o for o in by["plan_position"]}
+        self.po_lines = by["po_line"]
+        self.po_of = {t: l for l in self.po_lines for t in l["tags"]}
+        self.tasks = by["task"]
+        self.submittals = by["submittal"]
+        self.sheets = by["sheet"]
+        self._tagkey = {key(t): t for t in self.plan}
+        self._roomkey = {key(r): r for r in self.rooms}
+        self.store_yard = next((r for r, o in self.rooms.items() if "BAY" in o["name"].upper()), None)
+        # ---- as seen
+        self.tickets = [self._ticket(t) for t in by["ticket"]]
+        self.photos = by["photo"]
+        units = defaultdict(int)
+        for o in by["seen_object"]:
+            if o.get("object") == "equipment":
+                units[o["receipt"]["file"]] += 1
+        self._wide = {f for f, n in units.items() if n >= 2}   # several units in frame: nameplates too small to trust
+        self.sightings = [s for s in (self._sighting(o) for o in by["seen_object"]) if s]
+        self.unmatched = [o for o in by["seen_object"] if o.get("tag_text") and not self.resolve(o["tag_text"])]
+        self.statements = by["statement"]
+        self.claims = by["claim"]
+        self.recordings = by["recording"]
+
+    # ---------- identity
+    def resolve(self, text):
+        """Map printed or written text to a planned tag, or None. Never guesses between two."""
+        if not text:
+            return None
+        first = text.strip().splitlines()[0]
+        return self._tagkey.get(key(first))
+
+    def room_of(self, text):
+        if not text:
+            return None
+        if re.match(r"(?i)^store\s*bay", text.strip()):
+            return self.store_yard
+        return self._roomkey.get(key(text))
+
+    def expand(self, tag_text):
+        m = re.match(r"^([A-Z]+-)(\d+)\.\.(\d+)$", (tag_text or "").strip().upper())
+        if m:
+            tags = [self.resolve(f"{m.group(1)}{i}") for i in range(int(m.group(2)), int(m.group(3)) + 1)]
+            return [t for t in tags if t]
+        t = self.resolve(tag_text)
+        return [t] if t else []
+
+    # ---------- seen records
+    def _ticket(self, t):
+        lines = []
+        for l in t.get("lines", []):
+            tags = self.expand(l.get("tag"))
+            lines.append({**l, "tags": tags, "qty": l.get("qty") or len(tags)})
+        return {**t, "at": f"{t.get('date', '')} {t.get('time') or '00:00'}".strip(), "lines": lines,
+                "room": self.room_of(t.get("deliver_to")), "bay": (re.findall(r"(?i)bay\s*([A-D])", t.get("deliver_to") or "") or [None])[0]}
+
+    def _sighting(self, o):
+        tag = self.resolve(o.get("tag_text"))
+        if not tag:
+            return None
+        room = self.room_of(o.get("room_sign")) or (self.store_yard if o.get("bay") else None)
+        wide = o["receipt"]["file"] in self._wide and o.get("object") == "equipment"
+        plate = {} if wide else {k: o.get(k) for k in ("maker", "model", "serial", "rating")}
+        return {"tag": tag, "room": room, "bay": o.get("bay"), "at": o.get("at"), "object": o.get("object"),
+                "wide": wide, "maker": plate.get("maker"), "model": plate.get("model"), "serial": plate.get("serial"),
+                "rating": plate.get("rating"),
+                "printed": o.get("tag_text").splitlines()[0], "receipt": o["receipt"]}
+
+    def tickets_for(self, tag):
+        return [(t, l) for t in self.tickets for l in t["lines"] if tag in l["tags"]]
+
+    def sightings_of(self, tag):
+        return sorted([s for s in self.sightings if s["tag"] == tag], key=lambda s: s["at"] or "")
+
+    def location(self, tag):
+        """Newest evidence of where a tag is: photo, a statement naming it in a room, or a ticket's drop point."""
+        ev = [("photo", s["at"], s["room"], s["receipt"]) for s in self.sightings_of(tag) if s["room"]]
+        ev += [("statement", st["at"], st["rooms"][0], st["receipt"]) for st in self.statements
+               if tag in st.get("tags", []) and st.get("rooms") and st["type"] in ("present", "arrived")]
+        ev += [("ticket", t["at"], t["room"], t["receipt"]) for t, l in self.tickets_for(tag) if t["room"]]
+        if not ev:
+            return None
+        rank = {"photo": 2, "statement": 1, "ticket": 0}
+        src, at, room, rec = max(ev, key=lambda e: (e[1] or "", rank[e[0]]))
+        return {"source": src, "at": at, "room": room, "receipt": rec, "in_store": room in config.STORE_ROOMS}
+
+    def approved_models(self, tag):
+        line = self.po_of.get(tag)
+        if not line:
+            return set(), [], []
+        ok = {key(line["model"])}
+        subs = [s for s in self.submittals if s["po"] == line["po"]]
+        approved = [s for s in subs if s["status"].lower().startswith("approved") and s.get("model")]
+        rejected = [s for s in subs if s["status"].lower().startswith("rejected") and s.get("model")]
+        return ok | {key(s["model"]) for s in approved}, approved, rejected
+
+    def last_evidence(self, room):
+        """Newest observation that shows what is in a room (a locked door shows nothing)."""
+        ev = [(p["at"], p["receipt"]) for p in self.photos if self.room_of(p.get("room_sign")) == room]
+        ev += [(t["at"], t["receipt"]) for t in self.tickets if t["room"] == room]
+        ev += [(s["at"], s["receipt"]) for s in self.statements if room in s.get("rooms", []) and s["type"] in ("present", "absent", "arrived")]
+        return max(ev, key=lambda e: e[0] or "") if ev else (None, None)

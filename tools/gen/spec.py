@@ -167,13 +167,13 @@ SUBMITTALS = [  # id, po, item, proposed model, status, date, note
 SCHEDULE = [  # id, task, room, equipment, start, finish, status, pct
     ("T-010", "Set and level 11 kV switchgear", "E-101", "SWG-MV-01", "2026-11-21", "2026-11-24", "Complete", 100),
     ("T-012", "Set transformers on plinths", "T-101", "TX-01;TX-02", "2026-11-24", "2026-11-26", "Complete", 100),
-    ("T-014", "Set generators", "Y-101", "GEN-01;GEN-02", "2026-11-26", "2026-12-02", "In progress", 70),
+    ("T-014", "Receive generators in yard", "Y-101", "GEN-01;GEN-02", "2026-11-25", "2026-11-26", "Complete", 100),
     ("T-020", "Set 415 V main switchboard", "E-201", "SWG-LV-201", "2026-11-30", "2026-12-02", "Complete", 100),
     ("T-022", "Set UPS A", "U-201", "UPS-A1", "2026-11-30", "2026-12-01", "Complete", 100),
     ("T-023", "Set UPS B", "U-301", "UPS-B1", "2026-11-30", "2026-12-01", "Complete", 100),
     ("T-024", "Install battery string A", "B-201", "BATT-A", "2026-11-28", "2026-11-30", "Complete", 100),
     ("T-025", "Install battery string B", "B-301", "BATT-B", "2026-12-09", "2026-12-11", "Not started", 0),
-    ("T-030", "Install CRAH-201..204", "DH-201", "CRAH-201;CRAH-202;CRAH-203;CRAH-204", "2026-12-02", "2026-12-04", "Complete", 100),
+    ("T-030", "Install CRAH-201..204", "DH-201", "CRAH-201;CRAH-202;CRAH-203;CRAH-204", "2026-12-01", "2026-12-03", "Complete", 100),
     ("T-031", "Lift chillers to L3 and L4", "P-301;P-401", "CH-1;CH-2;CH-3", "2026-12-03", "2026-12-05", "Complete", 100),
     ("T-032", "Set CH-1 on L3 pad", "P-301", "CH-1", "2026-12-04", "2026-12-05", "Complete", 100),
     ("T-033", "Set CH-3 on L4 pad", "P-401", "CH-3", "2026-12-05", "2026-12-05", "Complete", 100),
@@ -181,7 +181,7 @@ SCHEDULE = [  # id, task, room, equipment, start, finish, status, pct
     ("T-035", "Commission L3 chilled water loop", "P-301", "CH-1;CHWP-1;CHWP-2", "2026-12-08", "2026-12-09", "Not started", 0),
     ("T-036", "Install CRAH-301..304", "DH-301", "CRAH-301;CRAH-302;CRAH-303;CRAH-304", "2026-12-08", "2026-12-10", "Not started", 0),
     ("T-037", "Terminate SWG-LV-201 outgoing cables", "E-201", "SWG-LV-201", "2026-12-08", "2026-12-09", "Not started", 0),
-    ("T-038", "Pre-commission GEN-01", "Y-101", "GEN-01", "2026-12-08", "2026-12-08", "Not started", 0),
+    ("T-038", "Pre-commission UPS-A1", "U-201", "UPS-A1", "2026-12-08", "2026-12-08", "Not started", 0),
     ("T-040", "Fire pump set and test", "F-101", "FP-01", "2026-12-14", "2026-12-16", "Not started", 0),
 ]
 

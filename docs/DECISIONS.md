@@ -54,8 +54,15 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 - ElevenLabs spend: ~2,300 characters (30 takes) of ~87k available. Voices: library voices Ritika (PM-01), Sagar (SUP-02), Adik M (STK-03).
 - Walk is 2.9 min, not 5; the UPS-B1 decision sits at 02:04.
 
+## Step 4: extractors and checks (5 Dec, night)
+
+- **Gemini 2.5 Flash confirmed** by Arya for vision and language; Whisper `small` locally for speech. Model name is one setting (`GT_MODEL`); newer Flash models are available on the same key if we want to compare.
+- **Where the model is used:** only for pixels (tickets, photos), speech statements and email claims. Drawings, POs and CSVs are read exactly from their text/vector layers. All matching, counting, dating and diffing is plain code (`groundtruth/site.py`, `checks.py`).
+- **Guards against invention:** email and speech extractions are kept only if their quote is found word for word in the source; timestamps come from Whisper, never the model; tags are resolved by code, and an unresolvable label is flagged ("can't match"), never forced.
+- **Lessons:** (1) given bare codes, Gemini mapped "three pumps" to FP-01 (the fire pump); fixed by giving room names and item descriptions and recording an equipment type when no unit is named. (2) In wide shots with several units, Gemini invents nameplate characters (AX-150E read as "AX-150B"); code now ignores nameplate text from photos with 2+ units, close-ups only.
+- **First score:** 10/10 planted problems, 0/3 decoys flagged, 0 invented identifiers, 1 extra (an honest "can't match" on a label cut off by the frame). One full ingest: 40 model calls, ~44k in / 13k out tokens, ~91 s of model time; cached reruns take ~7 s and cost nothing.
+
 ## Open questions
 
-- Confirm Gemini 2.5 Flash (free tier, existing key) for vision + agent, Whisper locally for speech.
 - Teammate's name, affiliation and strengths; split of work (suggested: one on agent + MCP server, one on phone app + blueprint + video).
 - Repo: needs to be shareable with judges (public, or check whether a private link is accepted).

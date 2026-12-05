@@ -2,8 +2,20 @@
 
 Kaya AI Grand Challenge, Edition 2 · Track 02 (Contextual Intelligence) · Professionals division.
 
-> Work in progress. The sample evidence pack is done; the agent, MCP server and apps are next.
+> Work in progress. Evidence pack, extractors and checks are done (10/10 planted problems found, 0 false flags);
+> the agent, MCP server and apps are next.
 > Setup, models, cost and response time per run will be filled in here before submission.
+
+## Run it
+
+```
+python -m groundtruth ingest   # read every evidence file into the event store (.cache/groundtruth.db)
+python -m groundtruth check    # findings with receipts; --json for the structured output
+python tools/score.py          # score against the answer key (test runner only)
+```
+
+Models: Gemini 2.5 Flash (tickets, photos, speech statements, email claims), Whisper `small` run locally (speech to text).
+A cold ingest makes 40 model calls (~44k input / ~13k output tokens, ~91 s of model time); reruns are cached and free.
 
 ## The sample site (fictional)
 
