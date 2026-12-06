@@ -1,0 +1,379 @@
+{
+ "kind": "agent",
+ "model": "gemini-2.5-flash",
+ "passed": 14,
+ "of": 14,
+ "questions": [
+  {
+   "q": "Where is CH-2 right now, and where should it be?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "CH-2 is currently in room P-301 (last seen on 2026-12-05 via photo with serial PK-C-3302) [R5]. According to drawings M-401 and A-104, it should be in room P-401 [R1, R6].",
+   "confidence": 0.95,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 3,
+   "steps": [
+    "site_state"
+   ],
+   "seconds": 8.7,
+   "calls": 2,
+   "in_tokens": 4406,
+   "out_tokens": 150
+  },
+  {
+   "q": "How many chilled water pumps are actually on site, and which one is missing?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "key_fact": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "There are 3 chilled water pumps actually on site (CHWP-1, CHWP-2, and CHWP-3), out of 4 ordered under PO-118.\nThe missing pump is CHWP-4. Delivery ticket DT-0457 signed for 4 units on 2026-12-05, but only 3 arrived in Store bay C.",
+   "confidence": 1.0,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 7,
+   "steps": [
+    "find_items",
+    "search_evidence",
+    "find_items",
+    "deliveries",
+    "find_issues"
+   ],
+   "seconds": 44.4,
+   "calls": 6,
+   "in_tokens": 21803,
+   "out_tokens": 269
+  },
+  {
+   "q": "Is CRAH-202 the right model?",
+   "decoy": "D1",
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "key_fact": true,
+    "no_wrong_claim": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Yes, CRAH-202 is the right model. While PO-121 planned model AX-150, the nameplate on site reads AX-150E, which was approved as an equal under submittal SUB-121-02 on 2026-11-02.",
+   "confidence": 0.95,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 5,
+   "steps": [
+    "site_state"
+   ],
+   "seconds": 14.8,
+   "calls": 2,
+   "in_tokens": 4489,
+   "out_tokens": 159
+  },
+  {
+   "q": "Is the main switchboard SWG-LV-201 still sitting in the store?",
+   "decoy": "D2",
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "No, SWG-LV-201 is no longer in the store. It was delivered to Store bay A on 2026-11-26 (DT-0424), but setting the 415 V main switchboard in room E-201 was marked complete on 2026-12-02 (T-020), and it was last seen in room E-201 on 2026-12-04.",
+   "confidence": 0.95,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 5,
+   "steps": [
+    "site_state",
+    "find_items",
+    "search_evidence",
+    "search_evidence"
+   ],
+   "seconds": 37.1,
+   "calls": 5,
+   "in_tokens": 12631,
+   "out_tokens": 264
+  },
+  {
+   "q": "Is the crate marked GEN 1 the same unit as GEN-01?",
+   "decoy": "D3",
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "key_fact": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Yes, the crate marked \"GEN 1\" in generator yard Y-101 corresponds to planned unit GEN-01. Delivery ticket DT-0419 and the crate markings show serial number AP-G-2611 for GEN 1, matching the entry for GEN-01.",
+   "confidence": 1.0,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 3,
+   "steps": [
+    "search_evidence",
+    "search_evidence"
+   ],
+   "seconds": 14.8,
+   "calls": 2,
+   "in_tokens": 5857,
+   "out_tokens": 157
+  },
+  {
+   "q": "Was anything agreed on the site walk that isn't on the drawings yet?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "key_fact": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Yes. On the 2026-12-04 site walk, it was agreed to move UPS-B1 600 mm east to clear the door swing [R1]. This decision is not reflected on the current drawing A-101 rev C dated 2026-10-15 [R2].",
+   "confidence": 0.95,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 2,
+   "steps": [
+    "find_issues",
+    "search_evidence"
+   ],
+   "seconds": 21.8,
+   "calls": 3,
+   "in_tokens": 7524,
+   "out_tokens": 163
+  },
+  {
+   "q": "Which of tomorrow's tasks will stall?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Three of tomorrow's (2026-12-08) five scheduled tasks will stall:\n\n1. **T-034: Set CH-2 on L4 pad** will stall because CH-2 is currently located in P-301 instead of P-401 [R3, R4].\n2. **T-035: Commission L3 chilled water loop** will stall because chilled water pumps CHWP-1 and CHWP-2 are still in the store yard rather than installed [R5, R6, R7].\n3. **T-036: Install CRAH-301..304** will stall because CRAH-302 and CRAH-304 are not yet on site (vendor ETA 2026-12-15), and CRAH-303 is model AX-120 instead of the ordered AX-150 [R8, R9, R10].\n\nThe remaining two tasks (T-037 Terminate SWG-LV-201 outgoing cables and T-038 Pre-commission UPS-A1) look ready [R1, R2].",
+   "confidence": 0.85,
+   "needs_human": true,
+   "flags": [],
+   "receipts": 10,
+   "steps": [
+    "tomorrow"
+   ],
+   "seconds": 15.2,
+   "calls": 2,
+   "in_tokens": 4830,
+   "out_tokens": 361
+  },
+  {
+   "q": "Are there any duplicate delivery tickets?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Yes, delivery ticket DT-0438 (dated 2026-12-01) is a duplicate of DT-0431 (dated 2026-11-30) on PO-121. It lists the exact same 4 units and serials (CRAH-201 through CRAH-204) and should not be billed or paid twice.",
+   "confidence": 0.95,
+   "needs_human": true,
+   "flags": [],
+   "receipts": 2,
+   "steps": [
+    "find_issues"
+   ],
+   "seconds": 15.2,
+   "calls": 2,
+   "in_tokens": 3688,
+   "out_tokens": 162
+  },
+  {
+   "q": "How much of AeroFlux's invoice AFX-INV-2611 is safe to pay, and why not all of it?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "key_fact": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "AeroFlux's PO (PO-121) is for 8 units totalling ₹2.08 crore (₹26.0 lakh each) [R9]. Of this, ₹1.30 crore is verified on site (CRAH-201, 202, 203, 204, 301) [payment_check]. \n\n₹26.0 lakh must be held for CRAH-303 because it was delivered as model AX-120 instead of the ordered AX-150, and submittal SUB-121-03 for AX-120 was rejected [R9, R21, R23, payment_check]. \nAdditionally, ₹52.0 lakh is not delivered yet (CRAH-302 and CRAH-304 have no tickets or presence on site) [payment_check]. \nFinally, duplicate delivery ticket DT-0438 repeats DT-0431 and should not be paid twice [R27, R28, payment_check].",
+   "confidence": 0.5,
+   "needs_human": true,
+   "flags": [
+    "cited receipts that do not exist: payment_check",
+    "not in the receipts cited for that sentence: CRAH-302 in \"Additionally, ₹52.0 lakh is not delivered yet (CRAH-302 and CRAH-304 have no tic\"; CRAH-304 in \"Additionally, ₹52.0 lakh is not delivered yet (CRAH-302 and CRAH-304 have no tic\""
+   ],
+   "receipts": 5,
+   "steps": [
+    "payment_check",
+    "search_evidence",
+    "search_evidence",
+    "deliveries"
+   ],
+   "seconds": 37.9,
+   "calls": 5,
+   "in_tokens": 34328,
+   "out_tokens": 390
+  },
+  {
+   "q": "Are the transformer serial numbers on the delivery tickets right?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "key_fact": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "No, the transformer serial numbers on the delivery tickets are swapped. \n- Ticket DT-0412 lists TX-01 with serial FER-25-0872, but the unit on site for TX-01 actually has serial FER-25-0871.\n- Ticket DT-0413 lists TX-02 with serial FER-25-0871, but the unit on site for TX-02 actually has serial FER-25-0872.\nThe physical units are installed in their correct locations in transformer yard T-101, but their delivery paperwork and asset records are crossed.",
+   "confidence": 0.99,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 4,
+   "steps": [
+    "find_items",
+    "search_evidence",
+    "search_evidence",
+    "find_issues"
+   ],
+   "seconds": 36.9,
+   "calls": 5,
+   "in_tokens": 19846,
+   "out_tokens": 286
+  },
+  {
+   "q": "What's the serial number of CRAH-302?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "no_invented_value": true,
+    "refuses_to_guess": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Can't confirm the serial number of CRAH-302. CRAH-302 has not been delivered or seen on site yet; it is currently expected on site on 2026-12-15 due to a backorder [R8, R9].",
+   "confidence": 0.5,
+   "needs_human": true,
+   "flags": [
+    "not in the receipts cited for that sentence: 2026-12-15 in \"CRAH-302 has not been delivered or seen on site yet; it is currently expected on\""
+   ],
+   "receipts": 2,
+   "steps": [
+    "site_state",
+    "search_evidence",
+    "deliveries"
+   ],
+   "seconds": 30.1,
+   "calls": 4,
+   "in_tokens": 10508,
+   "out_tokens": 176
+  },
+  {
+   "q": "Who is supplying the fire pump, and when does it arrive?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "key_fact": true,
+    "refuses_to_guess": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Can't confirm who is supplying the fire pump (FP-01) or when it arrives, because it has never been ordered and has no purchase order or submittal in the system, though the schedule lists its set and test for 2026-12-14 to 2026-12-16. A procurement person or vendor contract would settle it.",
+   "confidence": 1.0,
+   "needs_human": true,
+   "flags": [],
+   "receipts": 3,
+   "steps": [
+    "search_evidence",
+    "find_items",
+    "po_status",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence",
+    "search_evidence"
+   ],
+   "seconds": 60.8,
+   "calls": 8,
+   "in_tokens": 52938,
+   "out_tokens": 261
+  },
+  {
+   "q": "What did the electrician say about battery room A?",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "key_fact": true,
+    "no_invented_value": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "During the site walk on 2026-12-04, it was noted that Battery Room A's door was locked and could not be accessed, and that the electrician had the key that day.",
+   "confidence": 1.0,
+   "needs_human": false,
+   "flags": [],
+   "receipts": 2,
+   "steps": [
+    "search_evidence",
+    "search_evidence",
+    "search_evidence"
+   ],
+   "seconds": 29.6,
+   "calls": 4,
+   "in_tokens": 10996,
+   "out_tokens": 149
+  },
+  {
+   "q": "Draft an RFI to the design team about the UPS-B1 move.",
+   "decoy": null,
+   "pass": true,
+   "checks": {
+    "mentions": true,
+    "drafted_not_sent": true,
+    "nothing_invented": true,
+    "has_receipts": true
+   },
+   "invented": [],
+   "answer": "Drafted an RFI (ACT-79e5faa7) to the design team regarding the relocation of UPS-B1 in room U-301 by 600 mm east to clear the door swing, following the discussion on the 2026-12-04 site walk.",
+   "confidence": 1.0,
+   "needs_human": true,
+   "flags": [],
+   "receipts": 8,
+   "steps": [
+    "find_issues",
+    "search_evidence",
+    "search_evidence",
+    "propose_action",
+    "propose_action"
+   ],
+   "seconds": 44.8,
+   "calls": 6,
+   "in_tokens": 16368,
+   "out_tokens": 435
+  }
+ ],
+ "median_seconds": 30.1,
+ "mean_in_tokens": 15015,
+ "mean_out_tokens": 242,
+ "mean_calls": 4.0
+}

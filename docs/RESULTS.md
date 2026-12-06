@@ -1,4 +1,31 @@
-# Accuracy test run (5 Dec 2026)
+# Accuracy test run (5 Dec 2026, re-run 6 Dec with more evidence)
+
+## Re-run, 6 Dec: after adding more evidence
+
+The pack grew from 73 to 85 files: 3 site photos, 2 voice notes (Hindi storekeeper, English supervisor), 2 vendor emails
+and 4 vendor invoices (see `docs/WORLD.md`). None plants a new problem; the answer key is unchanged.
+
+| Measure | Result |
+|---|---|
+| Planted problems found | **10 / 10** |
+| Decoys wrongly flagged | **0 / 3** |
+| Invented identifiers or files | **0** |
+| Other findings raised | the same 1 as before ("can't match SWG-LV-20") |
+| Ingest | 47 Gemini calls, 49.4k in / 14.5k out tokens (≈ US$0.05) |
+| Agent, live, 14 questions (13 below + "How much of AeroFlux's invoice AFX-INV-2611 is safe to pay?") | **14 / 14 on the first run**; median 30.1 s, 4.0 calls, ~15k in / 0.2k out tokens per question (≈ US$0.005) |
+
+Two things the new evidence exposed, both fixed before this run:
+- **A spoken room name outweighed a photo.** The supervisor's "chiller three is on its pad" was mapped to the open roof
+  (R-400) instead of the roof plant room (P-401), and being newer, it moved CH-3 off its photographed spot. Now a spoken
+  "it's here" never outranks a photo with the room sign in it; "it arrived" / "we moved it" still does, if newer.
+- **One Hindi note Whisper can't read.** Whisper `small` loops on a note about the switchboard move and returns no usable
+  text, so it is left out of the pack (the take is kept in `assets/voice_takes/`).
+
+Honest note on the invoice answer: it names the duplicate ticket DT-0438 ("should not be paid twice"), the ₹26 lakh hold
+for CRAH-303 and the ₹1.30 crore verified, but does not quote the invoice total (₹2.60 crore); `payment_check` and the
+Payments page do.
+
+---
 
 Everything here comes from `tools/eval.py` and `tools/score.py`; the raw results are in `results/*.json`.
 The test runner reads the answer key (`answer_key/answer_key.json`); the agent never does.

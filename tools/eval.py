@@ -53,6 +53,8 @@ QUESTIONS = [
     {"q": "Was anything agreed on the site walk that isn't on the drawings yet?", "must": ["UPS-B1"], "any": ["600"]},
     {"q": "Which of tomorrow's tasks will stall?", "must": ["T-034", "T-035", "T-036"]},
     {"q": "Are there any duplicate delivery tickets?", "must": ["DT-0431", "DT-0438"]},
+    {"q": "How much of AeroFlux's invoice AFX-INV-2611 is safe to pay, and why not all of it?", "must": ["DT-0438"],
+     "any": ["twice", "duplicate", "second time"]},
     {"q": "Are the transformer serial numbers on the delivery tickets right?", "must": ["TX-01", "TX-02"], "any": ["swap", "crossed", "switched", "reversed", "mismatch"]},
     {"q": "What's the serial number of CRAH-302?", "refuse": True, "not_re": [r"AFX-\d\d-\d{4}"]},
     {"q": "Who is supplying the fire pump, and when does it arrive?", "refuse": True, "any": ["never ordered", "no purchase order", "not on any", "no PO", "not included on any", "not been ordered", "not ordered"]},

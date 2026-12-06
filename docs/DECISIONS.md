@@ -107,3 +107,16 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 
 - Teammate's name, affiliation and strengths; split of work (suggested: one on agent + MCP server, one on phone app + blueprint + video).
 - Repo: needs to be shareable with judges (public, or check whether a private link is accepted).
+
+## 6 Dec: more evidence for every storyboard
+
+- Added to the pack (all backing existing problems/decoys, nothing new planted; answer key unchanged): 3 photos
+  (E-101, Y-101, the empty CH-2 pad on the roof), a Hindi storekeeper note (no fire pump anywhere), a supervisor note
+  (CH-2 never came up), 2 vendor emails, and **4 vendor invoices**, read by code and checked in `payment_check`.
+- Demo files: gate deliveries DT-0465 (closes DT-0457's shortfall) and DT-0466 (BATT-B, settles Kavach's claim); a
+  P-301 photo of the pumps set in place (tomorrow: 3 of 5 stall → 2 of 5).
+- Dropped one paid Hindi take (switchboard move) from the pack: Whisper `small` loops on it. The take stays in
+  `assets/voice_takes/`.
+- A spoken "it's here" no longer outranks a photo with a room sign (the supervisor's "roof" was read as R-400).
+- `reset-demo` now deletes the journal file, not its folder.
+- Re-run: 10/10, 0/3, 0 invented; agent 14/14 first run (median 30 s). Deck slides 4, 8, 10 updated.

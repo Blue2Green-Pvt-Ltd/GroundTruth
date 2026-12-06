@@ -31,11 +31,13 @@ Then: how it's built, how it scored.
 - **Points:** the verdict comes *before* the signature. Gemini **reads** the photos; **code compares** with the PO, approved and rejected submittals and what's already on site. A note to AeroFlux is **drafted, not sent**.
 - Also mention the planted short delivery: DT-0457 was signed for 4 pumps, the photo shows 3, and the storekeeper's **Hindi** voice note says "only three pumps came".
 - Replay without re-uploading: `/m?still#delivery/last`.
+- **Optional, 10 s: the gate also says yes, with context.** Same flow with `TICKET_DT-0465.jpg` + `IMG_20261207_144600.jpg` → *"All 1 check out. Sign for 1. CHWP-4: this is the one DT-0457 signed for on 2026-12-05 but never came; it closes that shortfall."* Or `TICKET_DT-0466.jpg` + `IMG_20261207_161200.jpg` → BATT-B: *"the vendor's email of 2026-11-28 said it was already delivered; it wasn't… pay against this delivery, not that email."* Run these **after** the B-301 mission if you show both, or they change its result.
 
 ### 1:40–2:15 · B. The walk (Kaya's example 3: where is material stored)
 - Phone `/m/room/P-301` (what a QR on the door opens). Tap **Hear this room** (the phone reads it aloud).
 - On screen: CH-1 here · CHWP-1, CHWP-2 *in store since 6 Dec* · CH-2 *here, belongs elsewhere* · tomorrow's commissioning will stall.
 - **Mission:** phone → Missions → B-301 → upload `assets/mission_photos/IMG_20261207_092500.jpg` (empty room). "Can't confirm BATT-B" closes; **"Vendor says BATT-B was delivered; B-301 is empty of it"** opens. (Optional: B-201 photo closes the 9-day blind spot.)
+- **The loop closes:** upload `assets/mission_photos/IMG_20261207_153000.jpg` (CHWP-1 and CHWP-2 now set in P-301). "T-035 will stall" closes; the dashboard headline goes **3 of 5 → 2 of 5**. Shows the site truth is live: one photo, re-checked in seconds.
 - **Points:** missions only ask for the one photo that settles something expensive (₹69 lakh shown). Blind spots are a feature: it **says when it can't see**.
 
 ### 2:15–3:05 · C. Tonight (the PM) + the dashboard
@@ -48,6 +50,7 @@ Then: how it's built, how it scored.
 ### 3:05–3:35 · D. Ask anything
 - Top bar: *"Can we commission the L3 chilled water loop tomorrow? If not, what's blocking it?"*
 - Answer + receipts: ticket DT-0457 (line boxed), crate photo (3), Hindi voice note at **00:04–00:06**, schedule row, PO line. Confidence + "needs a person".
+- More good questions (new evidence, 6 Dec): *"Has anyone checked the roof for CH-2?"* (the supervisor's voice note: "Chiller two never came up to the roof", plus the photo of the empty pad) · *"Is there a fire pump anywhere on site?"* (no PO, empty plinth, the storekeeper's Hindi note "no fire pump crate in the store either") · *"When is the generator commissioning visit?"* (Arka Power's email: 10 Dec).
 - **Trap question** (honesty): *"What's the serial number of CRAH-302?"* → "Can't confirm… not on site yet (vendor ETA 15 Dec)". No invented serial.
 - Optional: show the verifier flag ("not in the receipts cited for that sentence…") as proof that code checks every answer.
 - **Points:** answers only from tools; every tag, PO and date in a sentence must be in the receipts it cites; new multi-step jobs become **playbooks a person approves** (Skills page). Don't say "it trains itself".
@@ -55,6 +58,7 @@ Then: how it's built, how it scored.
 ### 3:35–4:00 · E. Amber before paying (MCP)
 - Claude Desktop standing in for Amber, connected to `run_mcp.py`: ask *"Use groundtruth: is PO-118 fully delivered, and what should we hold before paying Polar Kinetics?"* → **hold ₹11.5 lakh for CHWP-4**; CH-2 in the wrong room is a site issue, not a payment hold.
 - Dashboard **Payments**: ₹21.00 cr verified, **₹1.06 cr to hold**, per-PO reasons, duplicate ticket DT-0438 "don't pay twice".
+- **Invoices (the strongest Amber moment):** four vendor invoices are in the pack, and each line is checked against the site. Click **PO-121**: AeroFlux's **AFX-INV-2611 asks for ₹2.60 cr; pay ₹1.30 cr now**. It bills CRAH-201..204 a **second time** on the duplicate ticket DT-0438 (₹1.04 cr) and bills CRAH-303, the wrong model. Across all invoices: **₹11.44 cr asked, ₹9.34 cr safe to pay**. Ask Amber's question: *"How much of AeroFlux's invoice AFX-INV-2611 is safe to pay?"*
 - **Points:** 15 MCP tools; every tool returns JSON with answer, findings, receipts, confidence, needs_human. Approval is **not** exposed over MCP, so no agent can approve its own drafts.
 
 ### 4:00–4:35 · How it's built, and that it scales
@@ -64,8 +68,8 @@ Then: how it's built, how it scored.
 - **Restart-safe:** every action has an idempotency key; nothing is sent twice even after a restart.
 
 ### 4:35–4:50 · Results and close
-- **10/10** planted problems found, **0/3** decoys flagged, **0** invented, from a cold run; agent **13/13** test questions (11/13 first run, both fixes documented) (`docs/RESULTS.md`).
-- Cost: whole site read ≈ **US$0.05** (40 Gemini 2.5 Flash calls); a question ≈ **US$0.004**, median **22 s** on the free tier.
+- **10/10** planted problems found, **0/3** decoys flagged, **0** invented, from a cold run; agent **14/14** test questions on the first run with the larger pack (13/13 earlier after one documented fix) (`docs/RESULTS.md`).
+- Cost: whole site read ≈ **US$0.05** (40 Gemini 2.5 Flash calls); a question ≈ **US$0.005**, median **30 s** on the free tier.
 - Close on the brief's question: **"What would Amber know if it could see the site?"** Where every item really is, what will stall tomorrow, and which one photo settles the rest.
 
 ---
@@ -74,8 +78,8 @@ Then: how it's built, how it scored.
 
 | Must show | Where in the video | Proof on screen |
 |---|---|---|
-| **Accuracy** on realistic examples | A, B, C, results | Gate verdict; 10/10, 0/3, 0 invented; 13/13 |
-| **Customer value** (procurement manager / superintendent would use it tomorrow) | A, C, E | "Sign for 1 of 2"; tonight's stalls; ₹1.06 cr to hold |
+| **Accuracy** on realistic examples | A, B, C, results | Gate verdict; 10/10, 0/3, 0 invented; 14/14 |
+| **Customer value** (procurement manager / superintendent would use it tomorrow) | A, C, E | "Sign for 1 of 2"; tonight's stalls; ₹1.06 cr to hold; invoice billed twice, ₹1.30 cr of ₹2.60 cr safe to pay |
 | **Trustworthiness**: sources, sensible confidence, nothing made up | every beat, D | Receipts with boxes/rows/seconds; confidence bars; "can't confirm"; verifier flag |
 | **Build quality**: easy to run, cost + speed, code quality | built, results | One install + one command; ₹/US$ per run; seconds; scale test |
 | Structured output (JSON) | E | MCP tool result JSON |
@@ -84,18 +88,18 @@ Then: how it's built, how it scored.
 | Confidence + hand off when unsure | B, D | Confidence %, "needs a person", missions |
 | Never make things up | D | CRAH-302 serial trap; invented-address catch |
 | Easy to run, README | built | `pip install -r requirements.txt` → `python -m groundtruth.web` |
-| Models, cost, time per run | results | Gemini 2.5 Flash + local Whisper; US$0.05 / US$0.004; 22 s |
+| Models, cost, time per run | results | Gemini 2.5 Flash + local Whisper; US$0.05 / US$0.005; 30 s |
 | Track 2: no tracking of real people | intro or close | Fictional site; synthetic voices; roles and device IDs only |
 | Track 2: show where every answer came from | D | Order line, drawing, record, moment in a recording |
 | Track 2: can't match → flag, never guess | B or C | "Can't match SWG-LV-20" (label cut off by the frame) on the conflict board; "can't confirm" |
 | Track 2 directions: right thing right place / what was decided / where is it / what next | hook, C, B, C | CH-2; UPS-B1 decision at 02:04; store bay C; tomorrow + drafts |
-| "Go deeper than an API call": multimodal, memory/restart, every step logged, linking records | A, C, built | Photos + Hindi speech + tickets → records; journal; idempotent actions; "GEN 1" = GEN-01, swapped serials TX-01/TX-02 |
+| "Go deeper than an API call": multimodal, memory/restart, every step logged, linking records | A, C, E, built | Photos + Hindi speech + tickets + invoices → records; journal; idempotent actions; "GEN 1" = GEN-01, swapped serials TX-01/TX-02; DT-0465 linked back to DT-0457's shortfall; invoice line linked to the duplicate ticket |
 | Kaya's three Track 2 examples | hook, A, B | Chiller wrong floor; short delivery at the gate; where material is stored |
 
 ## Features to make sure appear (locked list)
 
 Two sites · missions · tomorrow's failures tonight · receipts · blind-spot map · conflict board · talking rooms (QR) ·
-skill tree of playbooks · blueprint explorer · plus the new: dashboard, gate check, payments for Amber.
+skill tree of playbooks · blueprint explorer · plus the new: dashboard, gate check, payments for Amber, invoice check.
 
 ## Things not to say
 
@@ -112,14 +116,14 @@ skill tree of playbooks · blueprint explorer · plus the new: dashboard, gate c
 4. Draft the RFI before the Tonight beat if you won't click it live: Tonight → the UPS-B1 card → *Draft RFI*.
 5. Clean frames without motion: add `?still` (e.g. `http://localhost:8800/?still#dashboard`, `/m?still#delivery/last`). Deep links: `#blueprint&item=CH-2`, `#blueprint&room=P-301`, `#payments&po=PO-121`, `#tonight`, `#approvals`, `#skills`.
 6. Phone recording: a real phone on the same Wi-Fi (`http://<pc-ip>:8800/m`, camera upload works; voice input needs HTTPS), or a browser window ~400–500 px wide.
-7. Files to upload on camera: `assets/gate_demo/` (ticket + load), `assets/mission_photos/` (B-301 empty, B-201 batteries).
+7. Files to upload on camera: `assets/gate_demo/` (DT-0462 + `IMG_20261207_113100` is the main one; DT-0465 + `IMG_20261207_144600` and DT-0466 + `IMG_20261207_161200` are the "sign, with context" ones), `assets/mission_photos/` (B-301 empty, B-201 batteries, P-301 pumps set → 2 of 5 stall). Order if showing several: B-301 mission → P-301 pumps → gate DT-0462 → (DT-0465 / DT-0466). `reset-demo` puts everything back.
 8. Claude Desktop: add `{"mcpServers": {"groundtruth": {"command": "python", "args": ["<repo>/run_mcp.py"]}}}` and restart it.
 9. Accuracy on camera (optional): `python tools/score.py` after `reset-demo`.
 
 ## Ready-made visuals
 
 - Screens: `assets/deck2/` (dashboard, blueprint with CH-2, tonight, payments, ask; phone home, gate verdict, room P-301).
-- Evidence: `evidence/kestrel-dc1/` photos (Blender renders), tickets (scans), drawings (PDF), `audio/WALK_2026-12-04_1400.m4a` (the UPS-B1 decision at 02:04), `audio/VN_2026-12-05_1140.m4a` (Hindi, "only three pumps").
+- Evidence: `evidence/kestrel-dc1/` photos (Blender renders), tickets (scans), drawings (PDF), invoices (PDF), `audio/WALK_2026-12-04_1400.m4a` (the UPS-B1 decision at 02:04), `audio/VN_2026-12-05_1140.m4a` (Hindi, "only three pumps"), `audio/VN_2026-12-06_1010.m4a` (Hindi, no fire pump anywhere), `audio/SUP_2026-12-06_1120.m4a` (supervisor, "chiller two never came up to the roof"), `photos/IMG_20261206_110500.jpg` (CH-2's empty pad on the roof).
 - Logo: `web/logo.svg` (surveyor's benchmark mark). Brand: ink `#0F1115`, canvas `#F1F1ED`, hi-vis lime `#D4FF3A`; Geist, Geist Mono, Instrument Serif.
 - Deck: https://claude.ai/artifact/BBs6S37NYkLeLKLqLABYtj (10 slides; speaker notes on each).
 
