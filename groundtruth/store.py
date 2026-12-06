@@ -3,7 +3,9 @@
 Events are never updated or deleted. Anything that must not happen twice (an ingested record, a
 sent email) carries a unique key, so replaying after a crash or restart is a no-op.
 """
-import json, os, sqlite3, time
+import json, os, sqlite3, threading, time
+
+_WRITE = threading.RLock()   # the web server answers on worker threads; one writer at a time
 
 from . import config
 
@@ -24,15 +26,16 @@ class Store:
     def __init__(self, path=None):
         self.path = path or config.DB
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
-        self.db = sqlite3.connect(self.path)
+        self.db = sqlite3.connect(self.path, check_same_thread=False)
         self.db.executescript(SCHEMA)
 
     def append(self, type_, payload, key=None, source=None):
         """Insert an event; returns True if new, False if the key was already recorded."""
-        cur = self.db.execute(
-            "INSERT OR IGNORE INTO events(at, type, key, source, payload) VALUES (?,?,?,?,?)",
-            (time.strftime("%Y-%m-%dT%H:%M:%S"), type_, key, source, json.dumps(payload, ensure_ascii=False)))
-        self.db.commit()
+        with _WRITE:
+            cur = self.db.execute(
+                "INSERT OR IGNORE INTO events(at, type, key, source, payload) VALUES (?,?,?,?,?)",
+                (time.strftime("%Y-%m-%dT%H:%M:%S"), type_, key, source, json.dumps(payload, ensure_ascii=False)))
+            self.db.commit()
         return cur.rowcount == 1
 
     def has(self, key):

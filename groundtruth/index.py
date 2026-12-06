@@ -84,6 +84,12 @@ def _texts(o):
 
 
 def rebuild(store, site, findings):
+    from .store import _WRITE
+    with _WRITE:
+        _rebuild(store, site, findings)
+
+
+def _rebuild(store, site, findings):
     db = store.db
     db.executescript(SCHEMA)
     by_tag = {}

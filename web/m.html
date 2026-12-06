@@ -3,135 +3,224 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#061428">
+<meta name="theme-color" content="#FFFFFF">
 <title>GroundTruth · site</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <style>
-:root { --bg:#061428; --card:#0c2244; --line:#1b3a66; --text:#dce9f8; --muted:#7f9bbd; --cyan:#5cc8ff; --red:#ff4d5e; --amber:#ffb020; --green:#3ddc97; --pin:#ffd60a; --haze:#9b8cff; }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; padding-bottom: 76px; }
-header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; position: sticky; top: 0; background: #061428f2; z-index: 3; }
-header b { font-size: 18px; } header .p { font-size: 12px; color: var(--muted); } header .f { margin-left: auto; font: 600 9px monospace; color: #ffb3ba; border: 1px solid #ff4d5e66; padding: 2px 5px; border-radius: 3px; }
-main { padding: 14px; }
-h1 { font-size: 22px; margin: 4px 0 2px; } h1 .id { color: var(--cyan); font-family: monospace; }
-h3 { font: 600 11px monospace; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-.card.m { border-color: #ffd60a66; } .card.m b { color: var(--pin); }
-.card.problem { border-left: 4px solid var(--red); } .card.risk { border-left: 4px solid var(--amber); } .card.blind_spot { border-left: 4px solid var(--haze); }
-.muted { color: var(--muted); font-size: 13px; }
-.big { display: block; width: 100%; padding: 15px; border-radius: 10px; border: 0; font: 600 16px inherit; margin-top: 10px; background: #2b7fff; color: #fff; text-align: center; }
-.big.y { background: var(--pin); color: #000; } .big.g { background: #13452f; border: 1px solid #2c8a5f; color: #fff; } .big.r { background: #4a1820; border: 1px solid #8a2c3a; color: #fff; }
-.row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 10px; }
-.row .t { font-family: monospace; color: var(--cyan); font-weight: 600; }
-.st { font: 600 11px monospace; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
-.st.here { background: #3ddc9733; color: #8ff0c3; } .st.store { background: #ffb02033; color: #ffd27a; } .st.away { background: #ff4d5e33; color: #ff9aa4; } .st.none { background: #ffffff14; color: var(--muted); }
-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #0a1d38; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); z-index: 4; }
-nav a { flex: 1; text-align: center; padding: 10px 0 12px; color: var(--muted); text-decoration: none; font-size: 12px; }
-nav a.on { color: var(--cyan); } nav a i { display: block; font-style: normal; font-size: 20px; }
-textarea, input[type=text] { width: 100%; background: #071a33; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: inherit; }
-.ans { white-space: pre-wrap; }
-.rc { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
-.rc img { width: 84px; height: 62px; object-fit: cover; border-radius: 6px; flex: none; background: #000; }
-.rc .f { font-family: monospace; font-size: 11px; color: var(--muted); }
-.thinking { color: var(--muted); padding: 10px 0; }
-.conf { font-size: 13px; color: var(--muted); margin-top: 8px; } .human { color: var(--amber); font-weight: 600; }
-.mail { white-space: pre-wrap; font-size: 14px; background: #071a33; border-radius: 8px; padding: 10px; margin-top: 8px; }
-.ok { color: var(--green); } .bad { color: #ff9aa4; }
+:root { --bg:#F5F7FA; --card:#fff; --line:#E3E8EF; --ink:#101828; --body:#475467; --muted:#667085; --blue:#2563EB;
+  --red:#D92D20; --red-bg:#FEF3F2; --amber:#B54708; --amber-bg:#FFFAEB; --violet:#6941C6; --violet-bg:#F4F3FF; --green:#067647; --green-bg:#ECFDF3;
+  --mono:"JetBrains Mono",Consolas,monospace; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
+header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; gap:10px; }
+header .back { border:0; background:none; font-size:22px; padding:0 6px 0 0; color:var(--ink); }
+header b { font-size:17px; } header .p { font-size:12.5px; color:var(--muted); }
+.fict { margin-left:auto; font:600 10px var(--mono); color:var(--red); background:var(--red-bg); border:1px solid #FECDCA; padding:2px 6px; border-radius:4px; }
+main { padding:16px 16px 40px; max-width:560px; margin:0 auto; }
+h1 { font-size:24px; letter-spacing:-.4px; margin:6px 0 4px; } .lead { color:var(--body); margin:0 0 16px; }
+h3 { font-size:12px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:22px 0 8px; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.tile { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; min-height:132px; display:flex; flex-direction:column; justify-content:space-between; text-decoration:none; color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,.05); }
+.tile.main { grid-column:1 / span 2; background:var(--ink); color:#fff; border-color:var(--ink); min-height:120px; }
+.tile .ic { font-size:26px; } .tile b { font-size:17px; display:block; } .tile span { font-size:13.5px; color:var(--muted); } .tile.main span { color:#D0D5DD; }
+.tile .n { display:inline-block; background:var(--red); color:#fff; border-radius:10px; font-size:12px; font-weight:700; padding:0 7px; margin-left:6px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(16,24,40,.05); }
+.card .t { font-weight:600; } .card .a { color:var(--body); font-size:14.5px; margin-top:4px; }
+.big { display:block; width:100%; border:0; border-radius:12px; padding:15px; font:600 16px/1.3 "Inter","Segoe UI",system-ui,sans-serif; margin-top:10px; background:var(--ink); color:#fff; text-align:center; cursor:pointer; }
+.big.light { background:#fff; color:var(--ink); border:1px solid var(--line); }
+.big.ok { background:var(--green); color:#fff; } .big.no { background:#fff; color:var(--red); border:1px solid #FECDCA; }
+.big:disabled { opacity:.45; }
+.step { display:flex; gap:12px; align-items:flex-start; }
+.step .num { width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; flex:none; }
+.step.done .num { background:var(--green); }
+.pv { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .pv img { width:84px; height:84px; object-fit:cover; border-radius:10px; border:1px solid var(--line); }
+.verdict { border-radius:16px; padding:18px; margin:8px 0 14px; }
+.verdict.good { background:var(--green-bg); color:var(--green); } .verdict.bad { background:var(--red-bg); color:var(--red); }
+.verdict b { font-size:24px; display:block; letter-spacing:-.4px; } .verdict span { color:var(--ink); font-size:14.5px; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
+.row:last-child { border-bottom:0; }
+.tag { font-family:var(--mono); font-weight:600; }
+.chip { font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:10px; white-space:nowrap; }
+.chip.here, .chip.accept { background:var(--green-bg); color:var(--green); } .chip.store { background:var(--amber-bg); color:var(--amber); }
+.chip.away, .chip.refuse { background:var(--red-bg); color:var(--red); } .chip.none, .chip.missing { background:#F2F4F7; color:var(--muted); }
+.chip.blind { background:var(--violet-bg); color:var(--violet); }
+.why { font-size:13.5px; color:var(--body); margin-top:2px; }
+.rc { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+.rc img { width:74px; height:56px; object-fit:cover; border-radius:8px; flex:none; background:#F2F4F7; border:1px solid var(--line); }
+.rc .f { font:11px var(--mono); color:var(--muted); word-break:break-all; }
+.thinking { color:var(--muted); padding:12px 0; }
+.thinking::after { content:"▍"; animation:b 1s steps(1) infinite; } @keyframes b { 50% { opacity:0; } }
+.conf { font-size:13px; color:var(--muted); margin-top:8px; } .human { color:var(--amber); font-weight:600; }
+textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; font:inherit; background:#fff; }
+.mail { white-space:pre-wrap; font-size:14px; background:var(--bg); border-radius:10px; padding:10px; margin-top:8px; color:var(--body); }
+.note { font-size:14px; color:var(--amber); background:var(--amber-bg); border-radius:12px; padding:12px; margin-top:12px; }
+.ok { color:var(--green); } .bad { color:var(--red); }
 </style>
 </head>
 <body>
-<header><div><b>GroundTruth</b><div class="p">Kestrel DC-1 · <span id="today"></span></div></div><span class="f">FICTIONAL</span></header>
+<header><button class="back" id="back" aria-label="Back" hidden>‹</button><div><b id="title">GroundTruth</b><div class="p">Kestrel DC-1 · <span id="today"></span></div></div><span class="fict">FICTIONAL</span></header>
 <main id="main"></main>
-<nav id="nav">
-  <a href="#missions" data-v="missions"><i>📍</i>Missions</a>
-  <a href="#rooms" data-v="rooms"><i>🚪</i>Rooms</a>
-  <a href="#ask" data-v="ask"><i>💬</i>Ask</a>
-  <a href="#approve" data-v="approve"><i>✅</i>Approve</a>
-</nav>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const api = async (p, o) => { const r = await fetch(p, o); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+const api = async (p, o) => { const r = await fetch(p, o); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; };
 const M = $("#main");
-const rc = r => { const ext = (r.file || "").split(".").pop();
+const inr = v => v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} cr` : `₹${(v / 1e5).toFixed(1)} lakh`;
+function rc(r) {
   const q = new URLSearchParams({ file: r.file, w: 300 }); if (r.bbox) q.set("bbox", r.bbox.join(",")); if (r.page) q.set("page", r.page);
-  const img = ["jpg", "pdf", "png"].includes(ext) ? `<img src="/api/receipt.png?${q}">` : "";
-  return `<div class="rc">${img}<div>${esc(r.says || r.quote || "")}<div class="f">${esc(r.file)}${r.t ? " @ " + r.t[0].toFixed(0) + "s" : ""}</div></div></div>`; };
+  const img = /\.(jpe?g|png|pdf)$/i.test(r.file) ? `<img src="/api/receipt.png?${q}" alt="">` : "";
+  return `<div class="rc">${img}<div>${esc(r.says || r.quote || "")}<div class="f">${esc(r.file)}${r.t ? " · " + r.t[0].toFixed(0) + "s" : ""}</div></div></div>`;
+}
 const conf = (c, h) => `<div class="conf">confidence ${Math.round(c * 100)}%${h ? ' · <span class="human">needs a person</span>' : ""}</div>`;
-function say(text) { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-IN"; u.rate = 1; speechSynthesis.speak(u); }
+function say(text) { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-IN"; speechSynthesis.speak(u); }
+function page(title, back) { $("#title").textContent = title; $("#back").hidden = !back; window.scrollTo(0, 0); }
+$("#back").onclick = () => history.length > 1 ? history.back() : (location.hash = "#home");
+function picker(label, multiple, onpick) {
+  const id = "f" + Math.random().toString(36).slice(2, 7);
+  return { html: `<label class="big" for="${id}">${label}</label><input id="${id}" type="file" accept="image/*" capture="environment" ${multiple ? "multiple" : ""} hidden>`,
+           bind: () => $("#" + id).onchange = e => onpick([...e.target.files]) };
+}
 
+// ---------------------------------------------------------------- home
+async function home() {
+  page("GroundTruth");
+  const [m, a] = await Promise.all([api("/api/missions"), api("/api/actions")]);
+  const waiting = a.actions.filter(x => x.status === "awaiting_approval").length;
+  M.innerHTML = `<h1>What are you doing?</h1><p class="lead">Pick the job. GroundTruth checks it against the drawings, POs and schedule.</p>
+    <div class="tiles">
+      <a class="tile main" href="#delivery"><span class="ic">🚚</span><div><b>A delivery arrived</b><span>Check the load against the ticket and PO before you sign</span></div></a>
+      <a class="tile" href="#rooms"><span class="ic">🚪</span><div><b>I’m in a room</b><span>Scan the door, see what should be here</span></div></a>
+      <a class="tile" href="#missions"><span class="ic">📍</span><div><b>Missions${m.missions.length ? `<span class="n">${m.missions.length}</span>` : ""}</b><span>Photos that settle something expensive</span></div></a>
+      <a class="tile" href="#ask"><span class="ic">💬</span><div><b>Ask</b><span>Anything about the site</span></div></a>
+      <a class="tile" href="#approve"><span class="ic">✅</span><div><b>Approve${waiting ? `<span class="n">${waiting}</span>` : ""}</b><span>Drafts waiting for a person</span></div></a>
+    </div>`;
+}
+
+// ---------------------------------------------------------------- A. delivery at the gate
+async function delivery() {
+  page("Delivery check", true);
+  let ticket = null, load = [];
+  const draw = () => {
+    const t = picker(ticket ? "Retake the ticket" : "📷 Photograph the ticket", false, f => { ticket = f[0]; draw(); });
+    const l = picker(load.length ? "＋ Add another photo of the load" : "📷 Photograph the load", true, f => { load = load.concat(f); draw(); });
+    M.innerHTML = `<h1>Before you sign</h1><p class="lead">Two photos. GroundTruth compares them with the PO and the approved models.</p>
+      <div class="card"><div class="step ${ticket ? "done" : ""}"><span class="num">${ticket ? "✓" : 1}</span><div style="flex:1"><div class="t">The delivery ticket</div><div class="a">Flat, all the lines in frame.</div>
+        ${ticket ? `<div class="pv"><img src="${URL.createObjectURL(ticket)}" alt="ticket"></div>` : ""}${t.html}</div></div></div>
+      <div class="card"><div class="step ${load.length ? "done" : ""}"><span class="num">${load.length ? "✓" : 2}</span><div style="flex:1"><div class="t">The load</div><div class="a">Every crate, labels readable. More than one photo is fine.</div>
+        ${load.length ? `<div class="pv">${load.map(f => `<img src="${URL.createObjectURL(f)}" alt="load">`).join("")}</div>` : ""}${l.html}</div></div></div>
+      <button class="big ok" id="go" ${ticket && load.length ? "" : "disabled"}>Check this delivery</button>`;
+    t.bind(); l.bind();
+    $("#go").onclick = () => check(ticket, load);
+  };
+  draw();
+}
+async function check(ticket, load) {
+  M.innerHTML = `<h1>Checking…</h1><div class="thinking">Reading the ticket and every crate, then comparing with the PO and the submittal log</div>`;
+  const fd = new FormData(); fd.append("ticket", ticket); load.forEach(f => fd.append("load", f));
+  try {
+    const r = await api("/api/delivery", { method: "POST", body: fd });
+    const good = r.sign_for === r.of && r.of > 0;
+    M.innerHTML = `<div class="verdict ${good ? "good" : "bad"}"><b>${good ? `Sign for all ${r.of}` : `Sign for ${r.sign_for} of ${r.of}`}</b><span>${esc(r.ticket || "")} · ${esc(r.po || "")}</span></div>
+      <div class="card">${(r.lines || []).map(l => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span class="tag">${esc(l.line)}</span><span class="chip ${l.verdict}">${l.verdict === "accept" ? "Accept" : l.verdict === "refuse" ? "Refuse" : "Not in the load"}</span></div>${l.why ? `<div class="why">${esc(l.why)}</div>` : ""}</div>`).join("")}</div>
+      ${r.crates_counted && r.crates_counted !== r.of ? `<div class="note">The photos show ${r.crates_counted} crates; the ticket lists ${r.of}.</div>` : ""}
+      ${r.drafted ? `<div class="note">A note to the vendor is drafted and waiting for the PM’s approval. Nothing has been sent.</div>` : ""}
+      ${conf(r.confidence, r.needs_human)}
+      <h3>Receipts</h3>${r.receipts.map(rc).join("")}
+      <a class="big light" href="#home">Done</a>`;
+  } catch (e) { M.innerHTML = `<h1>Couldn’t check it</h1><p class="bad">${esc(e.message)}</p><a class="big" href="#delivery">Try again</a>`; }
+}
+
+// ---------------------------------------------------------------- B. rooms
+async function rooms() {
+  page("Rooms", true);
+  const b = await api("/api/blueprint");
+  M.innerHTML = `<h1>Which room?</h1><p class="lead">Or scan the QR sticker on the door: it opens the room directly.</p>` +
+    Object.entries(b.levels).sort().map(([lv, L]) => `<h3>${lv}</h3><div class="card" style="padding:4px 14px">${L.rooms.map(r =>
+      `<a class="row" href="#room/${esc(r.id)}"><span><span class="tag">${esc(r.id)}</span> <span style="color:var(--body)">${esc(r.name.toLowerCase())}</span></span>
+       <span>${r.issues ? `<span class="chip away">${r.issues} open</span>` : ""}${r.blind ? ' <span class="chip blind">can’t see</span>' : ""} ›</span></a>`).join("")}</div>`).join("");
+}
+async function room(id) {
+  page(id, true);
+  M.innerHTML = `<div class="thinking">Asking ${esc(id)}</div>`;
+  const [r, m] = await Promise.all([api("/api/room/" + encodeURIComponent(id)), api("/api/missions")]);
+  const cls = s => s === "here" ? "here" : s.startsWith("in store") ? "store" : s === "not on site" ? "none" : "away";
+  const wrong = r.findings.filter(f => f.severity !== "settled");
+  const mission = m.missions.find(x => x.room === r.room);
+  const next = (r.answer.match(/Next: (.*?)\.?$/) || [, ""])[1];
+  M.innerHTML = `<h1><span class="tag">${esc(r.room)}</span></h1><p class="lead">${esc(r.answer.split(".")[0])}</p>
+    <button class="big" id="speak">🔊 Hear this room</button>
+    <h3>Should be here</h3><div class="card" style="padding:4px 14px">${r.items.map(i => `<div class="row"><span><span class="tag">${esc(i.tag)}</span><div class="why">${esc(i.item)}</div></span><span class="chip ${cls(i.status)}">${esc(i.status)}</span></div>`).join("") || '<div class="row why">No scheduled equipment.</div>'}
+    ${r.strangers.map(t => `<div class="row"><span class="tag">${esc(t)}</span><span class="chip away">here, belongs elsewhere</span></div>`).join("")}</div>
+    ${mission ? `<div class="card" style="border-color:#FEC84B"><div class="t">📍 One photo needed here</div><div class="a">${esc(mission.ask)} It settles ${inr(mission.stake_inr)} of equipment.</div><a class="big" href="#missions">Take it</a></div>` : ""}
+    <h3>What’s wrong</h3>${wrong.map(f => `<div class="card"><div class="t">${esc(f.title)}</div><div class="a">${esc(f.answer)}</div>${conf(f.confidence, f.needs_human)}</div>`).join("") || '<div class="card why">Nothing open.</div>'}
+    ${next ? `<h3>Next here</h3><div class="card why">${esc(next)}</div>` : ""}
+    <h3>Receipts</h3>${r.receipts.slice(0, 6).map(rc).join("")}`;
+  $("#speak").onclick = () => say(`${r.room}. ${r.answer} ${wrong.map(f => f.title).join(". ")}`);
+}
+
+// ---------------------------------------------------------------- missions
 async function missions() {
+  page("Missions", true);
   const m = await api("/api/missions");
-  M.innerHTML = `<h1>Missions</h1><div class="muted">One photo each. Only what would settle something expensive.</div>` +
-    (m.missions.map((x, i) => `<div class="card m"><b>${esc(x.room)}</b> · ₹${(x.stake_inr / 1e5).toFixed(1)} lakh at stake<div style="margin:6px 0">${esc(x.ask)}</div>
-      <div class="muted">Why: ${esc(x.why)}</div>
-      <label class="big y">📷 Take the photo<input type="file" accept="image/*" capture="environment" data-i="${i}" hidden></label><div id="up${i}"></div></div>`).join("")
+  M.innerHTML = `<h1>Missions</h1><p class="lead">Only photos that settle something expensive. One each.</p>` +
+    (m.missions.map((x, i) => `<div class="card"><div class="t">📍 ${esc(x.room)} · ${inr(x.stake_inr)} at stake</div><div class="a">${esc(x.ask)}</div><div class="why">Why: ${esc(x.why)}</div>
+      <label class="big" for="mp${i}">📷 Take the photo</label><input id="mp${i}" type="file" accept="image/*" capture="environment" hidden data-i="${i}"><div id="up${i}"></div></div>`).join("")
      || `<div class="card">Nothing needs a photo right now.</div>`);
   document.querySelectorAll("input[type=file]").forEach(inp => inp.onchange = async () => {
     const out = $("#up" + inp.dataset.i); if (!inp.files[0]) return;
-    out.innerHTML = `<div class="thinking">Reading the photo…</div>`;
+    out.innerHTML = `<div class="thinking">Reading the photo</div>`;
     const fd = new FormData(); fd.append("photo", inp.files[0]);
     try {
       const r = await api("/api/upload", { method: "POST", body: fd });
       const ph = r.read.find(o => o.kind === "photo") || {};
-      const objs = r.read.filter(o => o.kind === "seen_object");
-      out.innerHTML = `<div class="mail">Room sign: ${esc(ph.room_sign || "not visible")}\n${objs.map(o => `• ${esc(o.object)} ${esc(o.tag_text || "")} ${esc(o.model || "")} ${esc(o.serial || "")}`).join("\n") || "No equipment readable."}\n${esc(ph.summary || "")}</div>
-        ${r.closed.map(t => `<div class="ok">✓ settled: ${esc(t)}</div>`).join("")}${r.opened.map(t => `<div class="bad">! new: ${esc(t)}</div>`).join("")}
-        ${!r.closed.length && !r.opened.length ? `<div class="muted">Saved as evidence. Nothing changed: it didn't settle the question. ${ph.room_sign ? "" : "Get the room sign in the frame."}</div>` : ""}`;
+      out.innerHTML = `<div class="mail">Room sign: ${esc(ph.room_sign || "not visible")}\n${esc(ph.summary || "")}</div>
+        ${r.closed.map(t => `<div class="ok" style="margin-top:8px">✓ Settled: ${esc(t)}</div>`).join("")}${r.opened.map(t => `<div class="bad" style="margin-top:8px">! New: ${esc(t)}</div>`).join("")}
+        ${!r.closed.length && !r.opened.length ? `<div class="why" style="margin-top:8px">Saved. It didn’t settle the question${ph.room_sign ? "" : ": get the room sign in the frame"}.</div>` : ""}`;
     } catch (e) { out.innerHTML = `<div class="bad">${esc(e.message)}</div>`; }
   });
 }
-async function rooms() {
-  const b = await api("/api/blueprint");
-  const all = Object.entries(b.levels).flatMap(([lv, L]) => L.rooms.map(r => ({ ...r, lv }))).sort((a, b) => a.lv.localeCompare(b.lv));
-  M.innerHTML = `<h1>Rooms</h1><div class="muted">Or scan the QR sticker on the door.</div>` + all.map(r =>
-    `<a class="row" style="color:inherit;text-decoration:none" href="/m/room/${esc(r.id)}"><span><span class="t">${esc(r.id)}</span> ${esc(r.name.toLowerCase())}</span><span>${r.issues ? `<span class="st away">${r.issues}</span>` : ""}${r.blind ? ' <span class="st none">blind</span>' : ""} ›</span></a>`).join("");
-}
-async function room(id) {
-  M.innerHTML = `<div class="thinking">Asking ${esc(id)}…</div>`;
-  const r = await api("/api/room/" + encodeURIComponent(id));
-  const cls = s => s === "here" ? "here" : s.startsWith("in store") ? "store" : s === "not on site" ? "none" : "away";
-  const wrong = r.findings.filter(f => f.severity !== "settled");
-  M.innerHTML = `<h1><span class="id">${esc(r.room)}</span></h1><div class="muted">${esc(r.answer.split(".")[0])}</div>
-    <button class="big" id="speak">🔊 Hear this room</button>
-    <h3>Should be here</h3>${r.items.map(i => `<div class="row"><span><span class="t">${esc(i.tag)}</span><br><span class="muted">${esc(i.item)}</span></span><span class="st ${cls(i.status)}">${esc(i.status)}</span></div>`).join("") || '<div class="muted">No scheduled equipment.</div>'}
-    ${r.strangers.map(t => `<div class="row"><span class="t">${esc(t)}</span><span class="st away">here, but planned elsewhere</span></div>`).join("")}
-    <h3>What's wrong</h3>${wrong.map(f => `<div class="card ${f.severity}"><b>${esc(f.title)}</b><div class="muted" style="margin-top:4px">${esc(f.answer)}</div>${conf(f.confidence, f.needs_human)}</div>`).join("") || '<div class="muted">Nothing open.</div>'}
-    <h3>Next</h3><div class="muted">${esc((r.answer.match(/Next: (.*)$/) || [, "Nothing scheduled."])[1])}</div>
-    <h3>Last evidence from inside</h3><div class="muted">${esc(r.last_evidence || "none")}</div>
-    <h3>Receipts</h3>${r.receipts.slice(0, 8).map(rc).join("")}`;
-  $("#speak").onclick = () => say(`${r.room}. ${r.answer} ${wrong.map(f => f.title).join(". ")}`);
-}
+
+// ---------------------------------------------------------------- ask
 function ask() {
-  M.innerHTML = `<h1>Ask the site</h1><textarea id="q" rows="3" placeholder="e.g. Where is CH-2?"></textarea>
-    <button class="big" id="go">Ask</button>${"webkitSpeechRecognition" in window || "SpeechRecognition" in window ? '<button class="big g" id="mic">🎤 Speak</button>' : ""}<div id="a"></div>`;
+  page("Ask", true);
+  const canTalk = "webkitSpeechRecognition" in window || "SpeechRecognition" in window;
+  M.innerHTML = `<h1>Ask the site</h1><textarea id="q" rows="3" placeholder="e.g. Where is CH-2?"></textarea><button class="big" id="go">Ask</button>
+    ${canTalk ? '<button class="big light" id="mic">🎤 Speak</button>' : ""}<div id="a"></div>`;
   $("#go").onclick = async () => {
     const q = $("#q").value.trim(); if (!q) return;
-    $("#a").innerHTML = `<div class="thinking">Checking the site…</div>`;
-    const r = await api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
-    $("#a").innerHTML = `<div class="card"><div class="ans">${esc(r.answer)}</div>${conf(r.confidence, r.needs_human)}${(r.flags || []).map(f => `<div class="bad">⚠ ${esc(f)}</div>`).join("")}</div><h3>Receipts</h3>${r.receipts.map(rc).join("")}`;
+    $("#a").innerHTML = `<div class="thinking">Reading the site and checking every receipt (15–50 s)</div>`;
+    try {
+      const r = await api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q }) });
+      $("#a").innerHTML = `<div class="card" style="margin-top:14px"><div>${esc(r.answer)}</div>${conf(r.confidence, r.needs_human)}${(r.flags || []).map(f => `<div class="bad" style="font-size:13px">⚠ ${esc(f)}</div>`).join("")}</div><h3>Receipts</h3>${r.receipts.map(rc).join("")}`;
+    } catch (e) { $("#a").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
   };
   const mic = $("#mic");
   if (mic) mic.onclick = () => { const R = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); R.lang = "en-IN";
-    R.onresult = e => { $("#q").value = e.results[0][0].transcript; $("#go").click(); }; R.start(); mic.textContent = "Listening…"; R.onend = () => mic.textContent = "🎤 Speak"; };
+    R.onresult = e => { $("#q").value = e.results[0][0].transcript; $("#go").click(); }; R.onend = () => mic.textContent = "🎤 Speak"; R.start(); mic.textContent = "Listening…"; };
 }
+
+// ---------------------------------------------------------------- approve
 async function approve() {
+  page("Approve", true);
   const r = await api("/api/actions");
   const w = r.actions.filter(a => a.status === "awaiting_approval");
-  M.innerHTML = `<h1>Approve</h1><div class="muted">Nothing is sent until you approve it. Each action runs once.</div>` +
-    (w.map(a => `<div class="card"><b>${esc(a.kind.toUpperCase())}</b> · ${esc(a.subject)}<div class="muted">To: ${esc(a.to || "site team")}</div><div class="mail">${esc(a.body)}</div>
-      <button class="big g" data-a="${a.id}" data-v="approve">Approve and send</button><button class="big r" data-a="${a.id}" data-v="reject">Reject</button></div>`).join("") || `<div class="card">Nothing waiting.</div>`);
+  M.innerHTML = `<h1>Waiting for you</h1><p class="lead">Nothing is sent until a person approves it. Each runs once.</p>` +
+    (w.map(a => `<div class="card"><div class="t">${esc(a.kind.toUpperCase())} · ${esc(a.subject)}</div><div class="why">To ${esc(a.to || "site team")}</div><div class="mail">${esc(a.body)}</div>
+      <button class="big ok" data-a="${a.id}" data-v="approve">Approve and send</button><button class="big no" data-a="${a.id}" data-v="reject">Reject</button></div>`).join("")
+     || `<div class="card">Nothing waiting.</div>`);
   document.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => { b.disabled = true; await api(`/api/actions/${b.dataset.a}/${b.dataset.v}`, { method: "POST" }); approve(); });
 }
+
+// ---------------------------------------------------------------- routing
 function route() {
-  const roomId = (location.pathname.match(/^\/m\/room\/(.+)$/) || [])[1];
-  const v = location.hash.slice(1) || (roomId ? "" : "missions");
-  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v || (!v && roomId && a.dataset.v === "rooms")));
-  if (!v && roomId) return room(decodeURIComponent(roomId));
-  if (location.pathname !== "/m") { location.href = "/m#" + v; return; }
-  ({ missions, rooms, ask, approve })[v]();
+  const roomPath = (location.pathname.match(/^\/m\/room\/(.+)$/) || [])[1];
+  const h = location.hash.slice(1);
+  if (!h && roomPath) return room(decodeURIComponent(roomPath));
+  if (h.startsWith("room/")) return room(decodeURIComponent(h.slice(5)));
+  ({ delivery, rooms, missions, ask, approve }[h] || home)();
 }
 window.onhashchange = route;
-api("/api/blueprint").then(b => $("#today").textContent = b.today);
+api("/api/blueprint").then(b => $("#today").textContent = new Date(b.today + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }));
 route();
 </script>
 </body>

@@ -86,6 +86,13 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 - Placeholders to fill before submitting: teammate name, affiliations (cover, last slide), repo URL (last slide).
 - Screenshots in `assets/deck/` come from the real app (headless Chrome; dashboard deep links like `/#item=CH-2`, `/#tab=tomorrow`, `/#ask=…`).
 
+## 6 Dec: storyboards, database layer, redesign (Arya's call)
+
+- Arya: the UI was confusing because the workflow wasn't defined. Locked five storyboards (`docs/STORYBOARDS.md`) and rebuilt both faces around them; light, professional look.
+- New: gate delivery check (A), payment check for Amber (E, also an MCP tool), Today page (C), Payments page.
+- Database layer built now (Arya chose this over roadmap-only): indexed state tables + FTS5, per-tag/room indexes in the site model; measured at 10,000 items.
+- Bugs found while testing: one-line crate stencils didn't match tags (matcher now tries line, word, two words); SQLite connection used across web-server threads (now allowed, writes locked).
+
 ## Open questions
 
 - Teammate's name, affiliation and strengths; split of work (suggested: one on agent + MCP server, one on phone app + blueprint + video).

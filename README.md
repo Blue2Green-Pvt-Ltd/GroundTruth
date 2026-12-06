@@ -24,6 +24,23 @@ on the free tier (≈ US$0.05 at Gemini 2.5 Flash list prices); reruns are cache
 the agent answered 13/13 plain-English test questions correctly after one fix (11/13 on the first run; both failures are documented).
 Reproduce with `python tools/eval.py all`.
 
+## Five storyboards (what the app is for)
+
+See `docs/STORYBOARDS.md`. **A** the gate: check a delivery against the ticket and PO before signing (phone).
+**B** the walk: scan a room's QR, see what should be there (phone). **C** tonight: what will stall tomorrow, what's waiting
+for approval (dashboard *Today*). **D** ask anything (search bar, phone). **E** Amber before paying a vendor
+(MCP `payment_check`, dashboard *Payments*).
+
+Demo files: `assets/gate_demo/` (ticket DT-0462 + load photo for A; one crate is the rejected AX-120 model) and
+`assets/mission_photos/` (B).
+
+## Scale
+
+Everything read is an append-only event log in SQLite; after each ingest the site is re-checked and indexed tables are
+rebuilt (`items`, `item_state`, `rooms`, `findings`) plus an FTS5 full-text index over all evidence. The model never
+holds the site: it calls tools that look up a few rows. `python tools/scale_test.py` builds a synthetic 10,000-item site
+(71,700 records): full re-check 1.5 s, table rebuild 1.2 s, lookups under 6 ms.
+
 ## Dashboard and phone app
 
 ```
