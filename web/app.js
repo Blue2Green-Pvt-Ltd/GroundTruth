@@ -163,13 +163,13 @@ async function loadDashboard() {
     <div class="panel click c3" style="--i:3" data-go="#tonight"><div class="ptitle">Tomorrow · ${fmtDay(d.tomorrow, { weekday: "short", day: "numeric" })}</div>
       <div class="tasks">${d.tasks.map(t => `<div class="task" title="${esc(t.name)}"><span class="st ${t.ok ? "ok" : "no"}">${ico(t.ok ? "check" : "x")}</span><span class="id">${esc(t.task)}</span><span class="nm">${esc(t.name)}</span></div>`).join("")}</div></div>
     <div class="panel c4" style="--i:4"><div class="ptitle">Building <span class="go">open issues per floor</span></div>
-      <div class="stack">${d.floors.slice().reverse().map((f, k) => { const L = BP.levels[f.level];
-        return `<div class="slab" data-level="${f.level}" style="top:${k * 52 - 22}px" title="${f.level}: ${f.issues} open issues"><svg viewBox="-1 -1 62 38" width="100%" height="100%">
+      <div class="stack">${d.floors.map((f, idx) => { const L = BP.levels[f.level], k = d.floors.length - 1 - idx;   // draw L1 first so each higher floor paints over the one below; L4 sits on top
+        return `<div class="slab" data-level="${f.level}" style="top:${k * 54 - 26}px" title="${f.level}: ${f.issues} open issues"><svg viewBox="-1 -1 62 38" width="100%" height="100%">
           <rect x="0" y="0" width="60" height="36" rx="1.5" fill="#fff" stroke="#0F1115" stroke-width=".9"/>
           ${L.rooms.map(r => `<rect x="${r.rect[0]}" y="${r.rect[1]}" width="${r.rect[2]}" height="${r.rect[3]}" fill="${r.blind ? "#7A5AF822" : "none"}" stroke="#B9BCB4" stroke-width=".5"/>`).join("")}
           ${L.items.map(i => `<rect x="${i.rect[0]}" y="${i.rect[1]}" width="${i.rect[2]}" height="${i.rect[3]}" fill="${i.problem ? "#E5484D" : "#0F1115"}" opacity="${i.problem ? 1 : .55}"/>`).join("")}
           ${L.items.filter(i => i.problem).map(i => `<circle cx="${i.rect[0] + i.rect[2] / 2}" cy="${i.rect[1] + i.rect[3] / 2}" r="2.6" fill="#E5484D" opacity=".25"/>`).join("")}</svg></div>
-        <div class="slabl" style="top:${k * 52 + 16}px">${f.level}<span class="n ${f.issues ? "" : "zero"}">${f.issues}</span></div>`; }).join("")}</div></div>
+        <div class="slabl" style="top:${k * 54 + 30}px">${f.level}<span class="n ${f.issues ? "" : "zero"}">${f.issues}</span></div>`; }).join("")}</div></div>
 
     <div class="panel c7" style="--i:5"><div class="ptitle">Evidence coming in, by day <span class="go">${Object.values(d.evidence.totals).reduce((a, b) => a + b, 0)} files read</span></div>
       <div class="cols">${days.map((x, i) => `<div class="col" data-tip="${esc(fmtDay(x.day))}: ${Object.keys(EVC).filter(k => x[k]).map(k => x[k] + " " + k).join(", ")}">${Object.keys(EVC).filter(k => x[k]).map(k =>
