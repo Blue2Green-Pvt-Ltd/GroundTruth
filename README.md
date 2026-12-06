@@ -2,9 +2,13 @@
 
 Kaya AI Grand Challenge, Edition 2 · Track 02 (Contextual Intelligence) · Professionals division.
 
-> Work in progress. Evidence pack, extractors, checks, agent, MCP server, office dashboard and phone app are done
-> (10/10 planted problems found, 0 false flags). Video and deck are next.
-> Setup, models, cost and response time per run will be filled in here before submission.
+> Team **Blue2Green**: Arya Kadam, Saroj Phalke. The sample project, Kestrel DC-1, is **fictional**: every company,
+> model, serial and voice is invented. Evidence pack, extractors, checks, agent, MCP server, office dashboard and phone
+> app are all in this repo (10/10 planted problems found, 0/3 decoys flagged, 0 invented).
+>
+> **One-command demo:** `pip install -r requirements.txt`, put `GEMINI_API_KEY=...` in `.env`, then
+> `python -m groundtruth.web` → dashboard at http://localhost:8800, phone app at http://localhost:8800/m.
+> MCP server for Amber / Claude Desktop: `python run_mcp.py`.
 
 ## Run it
 
