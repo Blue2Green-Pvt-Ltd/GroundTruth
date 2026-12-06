@@ -79,8 +79,9 @@ def short_deliveries(s, dup_tickets):
                 continue
             t0 = day(t["date"])
             window = lambda at: at and t0 <= day(at) <= t0 + timedelta(days=2)
-            seen = sorted({x["tag"] for x in s.sightings if x["tag"] in claimed and window(x["at"])})
-            photos = sorted({x["receipt"]["file"] for x in s.sightings if x["tag"] in claimed and window(x["at"])})
+            near = [x for c in claimed for x in s.sightings_of(c) if window(x["at"])]
+            seen = sorted({x["tag"] for x in near})
+            photos = sorted({x["receipt"]["file"] for x in near})
             po_line = s.po_of.get(claimed[0]) if claimed else None
             item_words = words(po_line["item"] if po_line else l.get("description")) | words(t.get("vendor"))
             said = [st for st in s.statements if st["type"] == "quantity" and st.get("quantity") is not None
@@ -95,8 +96,8 @@ def short_deliveries(s, dup_tickets):
                 rec.append(rc(po_line["receipt"], f"{po_line['po']} orders {po_line['qty']} x {po_line['model']} ({', '.join(po_line['tags'])})"))
             rec.append(rc({**t["receipt"], "bbox": l.get("box")}, f"{t['ticket_no']} says {l['qty']} delivered, signed as received"))
             for f in photos:
-                n = len([x for x in s.sightings if x["receipt"]["file"] == f and x["tag"] in claimed])
-                rec.append(rc({"file": f}, f"photo shows {n}: {', '.join(x['tag'] for x in s.sightings if x['receipt']['file'] == f and x['tag'] in claimed)}"))
+                inf = [x["tag"] for x in s.sightings_in(f) if x["tag"] in claimed]
+                rec.append(rc({"file": f}, f"photo shows {len(inf)}: {', '.join(inf)}"))
             for st in said:
                 rec.append(rc(st["receipt"], f"{st['source']}: \"{st['english']}\""))
             srcs = len(photos) + len(said)
@@ -182,7 +183,7 @@ def never_ordered(s):
         if tag in s.po_of:
             continue
         rec = [plan_receipt(s, tag)]
-        rec += [rc(ph["receipt"], f"{ph['at']}: {ph['summary']}") for ph in s.photos if s.room_of(ph.get("room_sign")) == p["room"]]
+        rec += [rc(ph["receipt"], f"{ph['at']}: {ph['summary']}") for ph in s.photos_of_room(p["room"])]
         out.append(F("never_ordered", "problem", tag, f"{tag} is on the drawings but on no PO",
                      f"{tag} ({p['item']}) is scheduled on {p['sheet']} for {p['room']}, but none of the {len({l['po'] for l in s.po_lines})} "
                      f"purchase orders includes it, and no ticket or photo shows one.",
@@ -201,7 +202,7 @@ def unconfirmed(s):
             room = s.plan[tag]["room"]
             against = [st for st in s.statements if day(st["at"]) >= day(c["at"]) and
                        (room in st.get("rooms", []) or tag in st.get("tags", []))]
-            looked = [p for p in s.photos if s.room_of(p.get("room_sign")) == room and p["at"] and day(p["at"]) >= day(c["at"])]
+            looked = [p for p in s.photos_of_room(room) if p["at"] and day(p["at"]) >= day(c["at"])]
             if looked:   # someone photographed the room after the claimed delivery, and the unit is not in it
                 p = max(looked, key=lambda p: p["at"])
                 rec = [rc(c["receipt"], f"{c['from']}: delivered {c.get('date') or ''}"),

@@ -5,10 +5,10 @@
 Every receipt names a file in the evidence folder and where in it (page/bbox, row, or audio seconds).
 These functions are deterministic: they read the event store and the checks, nothing else.
 """
-import os, re
+import json, os, re
 from datetime import timedelta
 
-from . import checks, config
+from . import checks, config, index
 from .site import day, key
 from .store import Store
 
@@ -22,6 +22,7 @@ def state(refresh=False):
             from .ingest import ingest
             st = ingest(fresh=True, log=lambda *_: None)
         site, findings, ok = checks.run(st.observations())
+        index.rebuild(st, site, findings)   # queryable tables + full-text index, rebuilt from the event log
         _state.update(store=st, site=site, findings=findings, ok=ok)
     return _state
 
@@ -174,7 +175,7 @@ def deliveries(po: str = "", ticket: str = "", tag: str = "") -> dict:
     out, rec = [], []
     for x in sorted(rows, key=lambda x: x["at"]):
         for l in x["lines"]:
-            seen = sorted({y["tag"] for y in s.sightings if y["tag"] in l["tags"]})
+            seen = sorted({t2 for t2 in l["tags"] if s.sightings_of(t2)})
             out.append({"ticket": x["ticket_no"], "date": x["date"], "po": x.get("po"), "deliver_to": x.get("deliver_to"),
                         "line": l["tag"], "qty": l["qty"], "serial": l.get("serial"), "seen_since": seen})
             rec.append(checks.rc({**x["receipt"], "bbox": l.get("box")}, f"{x['ticket_no']} ({x.get('po')}, {x['date']}): {l['tag']} x{l['qty']} to {x.get('deliver_to')}"))
@@ -197,7 +198,7 @@ def po_status(po: str = "") -> dict:
         for t in l["tags"]:
             tk = [x["ticket_no"] for x, _ in s.tickets_for(t)]
             loc = s.location(t)
-            seen = bool(s.sightings_of(t)) or any(t in st.get("tags", []) and st["type"] in ("present", "arrived") for st in s.statements)
+            seen = s.seen(t)
             rows.append({"po": l["po"], "tag": t, "model": l["model"], "unit_inr": l["unit_inr"], "tickets": tk, "seen": seen,
                          "where": loc["room"] if loc and seen else None, "last_seen": loc["at"] if loc and seen else None})
             if loc and seen:
@@ -228,35 +229,31 @@ def schedule(date_from: str = "", date_to: str = "", room: str = "", tag: str = 
 
 
 def search_evidence(query: str) -> dict:
-    """Keyword search across everything read from the evidence: transcripts, voice notes, emails, photo descriptions, tickets,
-    submittals. Use it for questions no other tool covers. All words must match (case-insensitive)."""
-    st = state()["store"]
-    words = [w for w in re.findall(r"\w+", query.lower()) if len(w) > 1]
-    hits = []
-    for o in st.observations():
-        k = o["kind"]
-        if k == "recording":
-            for sgm in o["transcript"]:
-                hits.append((sgm["text"], {**o["receipt"], "t": [sgm["start"], sgm["end"]]}, f"{o['what']} {o['at']}"))
-        elif k == "statement":
-            hits.append((o["english"] + " " + o["receipt"]["quote"], o["receipt"], f"{o['source']} {o['at']} (English: {o['english']})"))
-        elif k == "message":
-            hits.append((o["subject"] + " " + o["body"], o["receipt"], f"email from {o['from']} {o['at']}"))
-        elif k == "photo":
-            hits.append((o["summary"] + " " + (o.get("room_sign") or ""), o["receipt"], f"photo {o['at']} {o.get('device')}"))
-        elif k == "ticket":
-            hits.append((" ".join(str(v) for v in [o.get("ticket_no"), o.get("po"), o.get("deliver_to"), o.get("vendor")] +
-                                  [f"{l.get('tag')} {l.get('description')} {l.get('serial')}" for l in o["lines"]]), o["receipt"], f"ticket {o.get('ticket_no')}"))
-        elif k in ("submittal", "task", "po_line", "plan_item"):
-            meta = {"seq", "at", "type", "key", "source", "kind"}
-            body = o["receipt"].get("quote") or " ".join(str(v) for k2, v in o.items() if k2 not in meta and isinstance(v, (str, int)))
-            hits.append((body, o["receipt"], k))
-    res = [(t, r, w) for t, r, w in hits if all(x in t.lower() for x in words)][:12]
-    if not res:
+    """Full-text search across everything read from the evidence: transcripts, voice notes, emails, photo readings, tickets,
+    submittals, schedule and PO lines. Use it for questions no other tool covers. Every word must match."""
+    rows = index.search(state()["store"], query)
+    if not rows:
         return env(f"Nothing in the evidence mentions '{query}'.", confidence=0.7)
-    return env(f"{len(res)} matches for '{query}'.", receipts=[checks.rc(r, f"{w}: {t[:220]}") for t, r, w in res], confidence=0.8,
-               matches=[{"text": t[:300], "where": w, "file": r["file"]} for t, r, w in res])
+    rec = []
+    for text, label, file, loc in rows:
+        loc = json.loads(loc or "{}")
+        rec.append(checks.rc({"file": file, **{k: v for k, v in loc.items() if v}}, f"{label}: {text[:220]}"))
+    return env(f"{len(rows)} matches for '{query}'.", receipts=rec, confidence=0.8,
+               matches=[{"text": t[:300], "where": l, "file": f} for t, l, f, _ in rows])
 
+
+def find_items(room: str = "", level: str = "", status: str = "", po: str = "") -> dict:
+    """List equipment by room (planned or seen there), level (L1-L4), status (confirmed, elsewhere, in_store, ticket_only,
+    not_delivered, never_ordered, unconfirmed) or PO. An indexed lookup, for questions about many items at once."""
+    s = state()["site"]
+    r = _resolve_room(s, room) if room else ""
+    if room and not r:
+        return env(f"No room on the drawings matches '{room}'.", confidence=0.3, needs_human=True)
+    rows = index.query_items(state()["store"], room=r, level=level.upper(), status=status, po=po.upper())
+    rec = [checks.plan_receipt(s, x["tag"]) for x in rows[:20]]
+    txt = (f"{len(rows)} items: " + "; ".join(f"{x['tag']} ({x['status'].replace('_', ' ')}"
+           + (f", seen {x['seen_room']}" if x['seen_room'] else "") + ")" for x in rows[:40])) if rows else "No items match."
+    return env(txt, receipts=rec, confidence=0.9, items=rows)
 
 def missions() -> dict:
     """Missions: the few photos that would settle the most expensive unknowns, with the stake (planned equipment value, INR)."""
@@ -273,4 +270,4 @@ def missions() -> dict:
     return env(txt, [f for f in state()["findings"] if f.get("mission")], confidence=0.9, missions=out)
 
 
-READ_TOOLS = [site_state, room_brief, find_issues, tomorrow, deliveries, po_status, schedule, search_evidence, missions]
+READ_TOOLS = [site_state, room_brief, find_issues, find_items, tomorrow, deliveries, po_status, schedule, search_evidence, missions]

@@ -96,7 +96,7 @@ def blueprint():
               and (f["kind"] != "short_delivery" or tag in f.get("missing", []))]
         kinds = {f["kind"] for f in tf}
         ticketed = bool(s.tickets_for(tag))
-        seen = bool(s.sightings_of(tag)) or any(tag in x.get("tags", []) and x["type"] in ("present", "arrived") for x in s.statements)
+        seen = s.seen(tag)
         if "never_ordered" in kinds:
             state = "never_ordered"
         elif "unconfirmed" in kinds:

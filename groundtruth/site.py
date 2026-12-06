@@ -54,6 +54,34 @@ class Site:
         self.statements = by["statement"]
         self.claims = by["claim"]
         self.recordings = by["recording"]
+        self._index()
+
+    def _index(self):
+        """Per-tag and per-room lookups, built once, so no question scans every record (a 10,000-item site stays fast)."""
+        self._sig, self._tick, self._stmt, self._file_sig = defaultdict(list), defaultdict(list), defaultdict(list), defaultdict(list)
+        self._room_ev, self._room_photos = defaultdict(list), defaultdict(list)
+        for x in self.sightings:
+            self._sig[x["tag"]].append(x)
+            self._file_sig[x["receipt"]["file"]].append(x)
+        for v in self._sig.values():
+            v.sort(key=lambda x: x["at"] or "")
+        for t in self.tickets:
+            for l in t["lines"]:
+                for tag in l["tags"]:
+                    self._tick[tag].append((t, l))
+            if t["room"]:
+                self._room_ev[t["room"]].append((t["at"], t["receipt"]))
+        for st in self.statements:
+            for tag in st.get("tags", []):
+                self._stmt[tag].append(st)
+            if st["type"] in ("present", "absent", "arrived"):
+                for r in st.get("rooms", []):
+                    self._room_ev[r].append((st["at"], st["receipt"]))
+        for p in self.photos:
+            r = self.room_of(p.get("room_sign"))
+            if r:
+                self._room_photos[r].append(p)
+                self._room_ev[r].append((p["at"], p["receipt"]))
 
     # ---------- identity
     def resolve(self, text):
@@ -100,16 +128,29 @@ class Site:
                 "printed": o.get("tag_text").splitlines()[0], "receipt": o["receipt"]}
 
     def tickets_for(self, tag):
-        return [(t, l) for t in self.tickets for l in t["lines"] if tag in l["tags"]]
+        return list(self._tick.get(tag, []))
 
     def sightings_of(self, tag):
-        return sorted([s for s in self.sightings if s["tag"] == tag], key=lambda s: s["at"] or "")
+        return list(self._sig.get(tag, []))
+
+    def sightings_in(self, file):
+        return list(self._file_sig.get(file, []))
+
+    def statements_about(self, tag):
+        return list(self._stmt.get(tag, []))
+
+    def photos_of_room(self, room):
+        return list(self._room_photos.get(room, []))
+
+    def seen(self, tag):
+        """Positively seen on site: in a photo, or said to be present/arrived in a recording."""
+        return bool(self._sig.get(tag)) or any(st["type"] in ("present", "arrived") for st in self._stmt.get(tag, []))
 
     def location(self, tag):
         """Newest evidence of where a tag is: photo, a statement naming it in a room, or a ticket's drop point."""
         ev = [("photo", s["at"], s["room"], s["receipt"]) for s in self.sightings_of(tag) if s["room"]]
-        ev += [("statement", st["at"], st["rooms"][0], st["receipt"]) for st in self.statements
-               if tag in st.get("tags", []) and st.get("rooms") and st["type"] in ("present", "arrived")]
+        ev += [("statement", st["at"], st["rooms"][0], st["receipt"]) for st in self._stmt.get(tag, [])
+               if st.get("rooms") and st["type"] in ("present", "arrived")]
         ev += [("ticket", t["at"], t["room"], t["receipt"]) for t, l in self.tickets_for(tag) if t["room"]]
         if not ev:
             return None
@@ -129,7 +170,5 @@ class Site:
 
     def last_evidence(self, room):
         """Newest observation that shows what is in a room (a locked door shows nothing)."""
-        ev = [(p["at"], p["receipt"]) for p in self.photos if self.room_of(p.get("room_sign")) == room]
-        ev += [(t["at"], t["receipt"]) for t in self.tickets if t["room"] == room]
-        ev += [(s["at"], s["receipt"]) for s in self.statements if room in s.get("rooms", []) and s["type"] in ("present", "absent", "arrived")]
+        ev = self._room_ev.get(room, [])
         return max(ev, key=lambda e: e[0] or "") if ev else (None, None)
