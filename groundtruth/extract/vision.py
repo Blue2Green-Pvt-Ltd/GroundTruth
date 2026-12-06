@@ -101,5 +101,6 @@ def run():
     if os.path.isdir(config.INBOX):
         for name in sorted(os.listdir(config.INBOX)):
             if name.lower().endswith((".jpg", ".jpeg", ".png")):
-                out += photo(os.path.join(config.INBOX, name))
+                f = os.path.join(config.INBOX, name)
+                out += ticket(f) if name.upper().startswith("TICKET_") else photo(f)   # gate uploads: TICKET_*.jpg
     return out

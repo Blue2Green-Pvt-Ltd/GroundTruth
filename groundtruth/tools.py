@@ -218,6 +218,81 @@ def po_status(po: str = "") -> dict:
                value_unseen_inr=sum(r["unit_inr"] for r in unseen))
 
 
+def inr(v):
+    """Indian format: ₹1.68 crore, ₹11.5 lakh."""
+    if v >= 1e7:
+        return f"₹{v / 1e7:.2f} crore"
+    if v >= 1e5:
+        return f"₹{v / 1e5:.1f} lakh"
+    return f"₹{v:,}"
+
+
+def payment_check(po: str = "") -> dict:
+    """Before paying a vendor: for a PO (or all POs), the value verified on site, the value to hold and why, and what is
+    not delivered yet. Hold = signed for but never seen, wrong model, delivery claimed but unconfirmed or contradicted,
+    or a duplicate ticket. A unit in the wrong room is a site problem, not a payment one: noted, not held."""
+    st = state()
+    s, fs = st["site"], st["findings"]
+    pos = sorted({l["po"] for l in s.po_lines if not po or key(l["po"]) == key(po)})
+    if not pos:
+        return env(f"No purchase order matches '{po}'.", confidence=0.5, needs_human=True)
+    by_tag = {}
+    for f in fs:
+        if f["severity"] != "settled":
+            for t in f["tags"]:
+                by_tag.setdefault(t, []).append(f)
+    out, rec, used = [], [], []
+    for p in pos:
+        lines = [l for l in s.po_lines if l["po"] == p]
+        units = []
+        for l in lines:
+            rec.append(checks.rc(l["receipt"], f"{p} line {l['line']}: {l['qty']} x {l['maker']} {l['model']} at {inr(l['unit_inr'])}"))
+            for t in l["tags"]:
+                st_ = index.status_of(s, t, by_tag)
+                kinds = {f["kind"]: f for f in by_tag.get(t, [])}
+                why, verdict = "", "verified"
+                if "wrong_model" in kinds:
+                    verdict, why = "hold", kinds["wrong_model"]["title"]
+                elif "claim_contradicted" in kinds or "unconfirmed" in kinds:
+                    f = kinds.get("claim_contradicted") or kinds["unconfirmed"]
+                    verdict, why = "hold", f["title"]
+                elif st_ == "ticket_only":
+                    verdict, why = "hold", f"{t} signed for on {', '.join(x['ticket_no'] for x, _ in s.tickets_for(t))}, never seen on site"
+                elif st_ in ("not_delivered",):
+                    verdict, why = "not_delivered", "no ticket, not seen"
+                elif st_ == "elsewhere":
+                    why = f"on site but in {s.location(t)['room']}, not {s.plan[t]['room']} (site issue, not a payment one)"
+                for f in kinds.values():
+                    if f not in used and (verdict == "hold" or st_ == "elsewhere"):
+                        used.append(f)
+                units.append({"tag": t, "value_inr": l["unit_inr"], "verdict": verdict, "why": why, "status": st_})
+        dup = [f for f in fs if f["kind"] == "duplicate_ticket" and any(u["tag"] in f["tags"] for u in units)]
+        ordered = sum(u["value_inr"] for u in units)
+        verified = sum(u["value_inr"] for u in units if u["verdict"] == "verified")
+        hold = sum(u["value_inr"] for u in units if u["verdict"] == "hold")
+        later = sum(u["value_inr"] for u in units if u["verdict"] == "not_delivered")
+        out.append({"po": p, "vendor": lines[0]["vendor"], "ordered_inr": ordered, "verified_inr": verified, "hold_inr": hold,
+                    "not_delivered_inr": later, "units": units,
+                    "do_not_pay_tickets": [f["duplicate"] for f in dup]})
+        used += [f for f in dup if f not in used]
+    def line(o):
+        txt = f"{o['po']} ({o['vendor']}): {inr(o['ordered_inr'])} ordered; {inr(o['verified_inr'])} verified on site"
+        if o["hold_inr"]:
+            txt += f"; hold {inr(o['hold_inr'])}: " + "; ".join(u["why"] for u in o["units"] if u["verdict"] == "hold")
+        if o["not_delivered_inr"]:
+            txt += f"; {inr(o['not_delivered_inr'])} not delivered yet ({', '.join(u['tag'] for u in o['units'] if u['verdict'] == 'not_delivered')})"
+        if o["do_not_pay_tickets"]:
+            txt += f"; do not pay duplicate ticket {', '.join(o['do_not_pay_tickets'])}"
+        notes = [u for u in o["units"] if u["verdict"] == "verified" and u["why"]]
+        if notes:
+            txt += ". Not held, but note: " + "; ".join(f"{u['tag']} is {u['why']}" for u in notes)
+        return txt + "."
+    tot = lambda k: sum(o[k] for o in out)
+    head = (f"Across {len(out)} POs: {inr(tot('verified_inr'))} verified, {inr(tot('hold_inr'))} to hold. " if len(out) > 1 else "")
+    return env(head + " ".join(line(o) for o in out), used, rec, 0.9,
+               needs_human=any(o["hold_inr"] or o["do_not_pay_tickets"] for o in out), pos=out)
+
+
 def schedule(date_from: str = "", date_to: str = "", room: str = "", tag: str = "") -> dict:
     """Schedule tasks filtered by date range (YYYY-MM-DD), room or tag."""
     s = state()["site"]
@@ -270,4 +345,4 @@ def missions() -> dict:
     return env(txt, [f for f in state()["findings"] if f.get("mission")], confidence=0.9, missions=out)
 
 
-READ_TOOLS = [site_state, room_brief, find_issues, find_items, tomorrow, deliveries, po_status, schedule, search_evidence, missions]
+READ_TOOLS = [site_state, room_brief, find_issues, find_items, tomorrow, deliveries, po_status, payment_check, schedule, search_evidence, missions]

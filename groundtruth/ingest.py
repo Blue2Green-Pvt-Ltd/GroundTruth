@@ -38,10 +38,11 @@ def ingest_file(path):
     st = Store()
     rel = os.path.relpath(path, config.EVIDENCE).replace("\\", "/")
     folder = rel.split("/")[0]
-    if folder in ("photos", "inbox"):
-        obs = vision.photo(path)
-    elif folder == "tickets":
+    is_ticket = folder == "tickets" or (folder == "inbox" and os.path.basename(path).upper().startswith("TICKET_"))
+    if is_ticket:
         obs = vision.ticket(path)
+    elif folder in ("photos", "inbox"):
+        obs = vision.photo(path)
     else:
         raise ValueError(f"can't ingest {rel} on its own yet")
     for o in obs:

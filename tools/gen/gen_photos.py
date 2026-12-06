@@ -95,8 +95,10 @@ def bay_sign(bay):
     return tex(f"bay_{bay}", img)
 
 
-def crate_stencil(tag):
-    e = S.EQ[tag]
+def crate_stencil(tag, model=None, serial=None):
+    e = dict(S.EQ[tag])
+    if model:
+        e["model"], e["serial"] = model, serial
     big = S.CRATE_STENCIL.get(tag, tag)
     img = Image.new("RGBA", (1000, 700), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -107,7 +109,7 @@ def crate_stencil(tag):
     for i, l in enumerate(lines):
         f2 = fnt("bahnschrift.ttf", 70)
         d.text(((1000 - d.textlength(l, font=f2)) / 2, 260 + i * 100), l, font=f2, fill=ink)
-    return tex(f"crate_{tag}", img)
+    return tex(f"crate_{tag}{'_' + model if model else ''}", img)
 
 
 def unit(tag, x, y=0.0, plate=True, label=True, rot=0.0):
@@ -123,8 +125,9 @@ def unit(tag, x, y=0.0, plate=True, label=True, rot=0.0):
 
 
 def crate(tag, x, y, rot=0.0, size=(1.6, 1.1, 1.2)):
+    over = getattr(S, "GATE_CRATES", {}).get(tag) if tag.startswith("CRAH-30") and S.EQ[tag]["serial"] is None else None
     return {"type": "crate", "tag": tag, "x": x, "y": y, "w": size[0], "d": size[1], "h": size[2],
-            "stencil": crate_stencil(tag), "rot": rot}
+            "stencil": crate_stencil(tag, *(over or ())), "rot": rot}
 
 
 def shot_for(i, when, device, room, kind, subjects):
@@ -229,9 +232,24 @@ def missions():
         print(s["room"], "->", finish(s))
 
 
+def gate():
+    """Storyboard A demo: the load photo for ticket DT-0462 (assets/gate_demo/)."""
+    global OUT
+    OUT = os.path.join(ROOT, "assets", "gate_demo")
+    shots = [shot_for(200, *S.GATE_PHOTO)]
+    os.makedirs(os.path.join(CACHE, "raw"), exist_ok=True)
+    plan = os.path.join(CACHE, "shots.json")
+    json.dump(shots, open(plan, "w"), indent=1)
+    subprocess.run([BLENDER, "-b", "--factory-startup", "-P", os.path.join(os.path.dirname(__file__), "blender_scene.py"), "--", plan], check=True)
+    for s in shots:
+        print(s["room"], "->", finish(s))
+
+
 def main():
     if "--missions" in sys.argv:
         return missions()
+    if "--gate" in sys.argv:
+        return gate()
     only = {int(x) for x in sys.argv[sys.argv.index("--only") + 1].split(",")} if "--only" in sys.argv else None
     shots = [shot_for(i, *p) for i, p in enumerate(S.PHOTOS, 1)]
     todo = [s for s in shots if only is None or s["i"] in only]

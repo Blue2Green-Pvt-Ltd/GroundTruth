@@ -272,6 +272,56 @@ async def upload(photo: UploadFile = File(...), device: str = "PH-MOB"):
             "opened": [now[i]["title"] for i in now if i not in before]}
 
 
+def _save_upload(raw, name, device="PH-MOB"):
+    img = Image.open(io.BytesIO(raw)).convert("RGB")
+    clock = time.strftime("%H%M%S")
+    when = f"{config.TODAY} {clock[:2]}:{clock[2:4]}"
+    exif = Image.Exif()
+    exif[0x0110] = device
+    exif.get_ifd(0x8769)[0x9003] = when.replace("-", ":") + ":00"
+    exif[0x0132] = when.replace("-", ":") + ":00"
+    os.makedirs(config.INBOX, exist_ok=True)
+    path = os.path.join(config.INBOX, name)
+    img.save(path, quality=88, exif=exif)
+    return path
+
+
+@app.post("/api/delivery")
+async def delivery(ticket: UploadFile = File(...), load: list[UploadFile] = File(...)):
+    """Storyboard A: ticket + load photos from the gate, checked before signing."""
+    from . import gate
+    from .ingest import ingest_file
+    stamp = f"{config.TODAY.replace('-', '')}_{time.strftime('%H%M%S')}"
+    paths = [_save_upload(await ticket.read(), f"TICKET_{stamp}.jpg")]
+    for k, f in enumerate(load):
+        paths.append(_save_upload(await f.read(), f"IMG_{stamp}_{k + 1}.jpg"))
+    try:
+        for p in paths:
+            await run_in_threadpool(ingest_file, p)
+    except Exception as e:
+        for p in paths:
+            if os.path.exists(p):
+                os.remove(p)
+        return JSONResponse({"error": f"Couldn't read the photos: {e}. Nothing was saved; try again."}, status_code=502)
+    rel = [f"inbox/{os.path.basename(p)}" for p in paths]
+    return await run_in_threadpool(gate.check, rel[0], rel[1:])
+
+
+@app.get("/api/payments")
+def payments(po: str = ""):
+    return tools.payment_check(po)
+
+
+@app.get("/api/items")
+def items(room: str = "", level: str = "", status: str = "", po: str = ""):
+    return tools.find_items(room=room, level=level, status=status, po=po)
+
+
+@app.get("/api/search")
+def search(q: str):
+    return tools.search_evidence(q)
+
+
 def main():
     import uvicorn
     tools.state()

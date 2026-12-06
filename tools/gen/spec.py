@@ -281,3 +281,11 @@ MISSION_PHOTOS = [
     ("2026-12-07 09:10", "PH-07", "B-201", "room", ["BATT-A"]),   # settles the 9-day blind spot
     ("2026-12-07 09:25", "PH-07", "B-301", "bare", []),           # BATT-B's room is empty: vendor claim contradicted
 ]
+
+# Storyboard A demo (not part of the evidence pack): AeroFlux's second lot arrives early, on 7 Dec.
+# The ticket says two AX-150 units; one crate is stencilled AX-120, the model SUB-121-03 rejected.
+GATE_TICKET = {"no": "DT-0462", "po": "PO-121", "date": "2026-12-07", "time": "11:25", "vehicle": "MH-43-AF-6620",
+               "deliver_to": "DH-301", "lines": [("CRAH-302", "CRAH unit AX-150", 1, "AFX-26-1032"),
+                                                 ("CRAH-304", "CRAH unit AX-150", 1, "AFX-26-0941")]}
+GATE_CRATES = {"CRAH-302": ("AX-150", "AFX-26-1032"), "CRAH-304": ("AX-120", "AFX-26-0941")}
+GATE_PHOTO = ("2026-12-07 11:31", "PH-07", "G-01", "crates", ["CRAH-302", "CRAH-304"])

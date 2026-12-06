@@ -86,10 +86,19 @@ class Site:
     # ---------- identity
     def resolve(self, text):
         """Map printed or written text to a planned tag, or None. Never guesses between two."""
-        if not text:
-            return None
-        first = text.strip().splitlines()[0]
-        return self._tagkey.get(key(first))
+        return self._match(text)[0]
+
+    def _match(self, text):
+        """(tag, the printed words that matched): the first line, else its first word, else its first two words."""
+        if not text or not text.strip():
+            return None, None
+        first = text.strip().splitlines()[0].strip()
+        words = first.split()
+        for cand in (first, words[0], " ".join(words[:2])):
+            tag = self._tagkey.get(key(cand))
+            if tag:
+                return tag, cand
+        return None, None
 
     def room_of(self, text):
         if not text:
@@ -125,7 +134,7 @@ class Site:
         return {"tag": tag, "room": room, "bay": o.get("bay"), "at": o.get("at"), "object": o.get("object"),
                 "wide": wide, "maker": plate.get("maker"), "model": plate.get("model"), "serial": plate.get("serial"),
                 "rating": plate.get("rating"),
-                "printed": o.get("tag_text").splitlines()[0], "receipt": o["receipt"]}
+                "printed": self._match(o.get("tag_text"))[1], "receipt": o["receipt"]}
 
     def tickets_for(self, tag):
         return list(self._tick.get(tag, []))
