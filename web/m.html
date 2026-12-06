@@ -3,63 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#F1F1ED">
 <title>GroundTruth · site</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="icon" href="/static/logo.svg">
 <style>
-:root { --bg:#F5F7FA; --card:#fff; --line:#E3E8EF; --ink:#101828; --body:#475467; --muted:#667085; --blue:#2563EB;
-  --red:#D92D20; --red-bg:#FEF3F2; --amber:#B54708; --amber-bg:#FFFAEB; --violet:#6941C6; --violet-bg:#F4F3FF; --green:#067647; --green-bg:#ECFDF3;
-  --mono:"JetBrains Mono",Consolas,monospace; }
+:root { --canvas:#F1F1ED; --panel:#fff; --panel2:#F7F7F4; --ink:#0F1115; --body:#4A4F57; --muted:#80858D; --line:#E6E6E0; --line2:#D7D8D2; --lime:#D4FF3A;
+  --ok:#2E9E62; --ok-t:#1D7A4A; --ok-bg:#E8F6EE; --warn:#E8A317; --warn-t:#8F5E00; --warn-bg:#FDF4E1; --bad:#E5484D; --bad-t:#C2272D; --bad-bg:#FDECEC;
+  --blind:#7A5AF8; --blind-t:#5B3FD9; --blind-bg:#F1EEFE; --mono:"Geist Mono",Consolas,monospace; --serif:"Instrument Serif",Georgia,serif;
+  --shadow:0 1px 0 rgba(15,17,21,.03),0 8px 24px -12px rgba(15,17,21,.14); --ease:cubic-bezier(.2,.8,.2,1); }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
-header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; gap:10px; }
-header .back { border:0; background:none; font-size:22px; padding:0 6px 0 0; color:var(--ink); }
-header b { font-size:17px; } header .p { font-size:12.5px; color:var(--muted); }
-.fict { margin-left:auto; font:600 10px var(--mono); color:var(--red); background:var(--red-bg); border:1px solid #FECDCA; padding:2px 6px; border-radius:4px; }
-main { padding:16px 16px 40px; max-width:560px; margin:0 auto; }
-h1 { font-size:24px; letter-spacing:-.4px; margin:6px 0 4px; } .lead { color:var(--body); margin:0 0 16px; }
-h3 { font-size:12px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); margin:22px 0 8px; }
-.tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.tile { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; min-height:132px; display:flex; flex-direction:column; justify-content:space-between; text-decoration:none; color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,.05); }
-.tile.main { grid-column:1 / span 2; background:var(--ink); color:#fff; border-color:var(--ink); min-height:120px; }
-.tile .ic { font-size:26px; } .tile b { font-size:17px; display:block; } .tile span { font-size:13.5px; color:var(--muted); } .tile.main span { color:#D0D5DD; }
-.tile .n { display:inline-block; background:var(--red); color:#fff; border-radius:10px; font-size:12px; font-weight:700; padding:0 7px; margin-left:6px; }
-.card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; box-shadow:0 1px 2px rgba(16,24,40,.05); }
-.card .t { font-weight:600; } .card .a { color:var(--body); font-size:14.5px; margin-top:4px; }
-.big { display:block; width:100%; border:0; border-radius:12px; padding:15px; font:600 16px/1.3 "Inter","Segoe UI",system-ui,sans-serif; margin-top:10px; background:var(--ink); color:#fff; text-align:center; cursor:pointer; }
-.big.light { background:#fff; color:var(--ink); border:1px solid var(--line); }
-.big.ok { background:var(--green); color:#fff; } .big.no { background:#fff; color:var(--red); border:1px solid #FECDCA; }
-.big:disabled { opacity:.45; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--canvas); color:var(--ink); font:15.5px/1.45 "Geist","Inter","Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; padding-bottom:110px; }
+header { position:sticky; top:0; z-index:5; background:linear-gradient(var(--canvas) 70%, rgba(241,241,237,0)); padding:12px 14px 14px; display:flex; align-items:center; gap:10px; }
+header .back { width:44px; height:44px; border-radius:22px; border:0; background:var(--panel); box-shadow:var(--shadow); font-size:22px; color:var(--ink); flex:none; }
+header .mk { width:44px; height:44px; border-radius:14px; background:var(--ink); display:grid; place-items:center; flex:none; }
+.askpill { flex:1; height:44px; border-radius:22px; background:var(--panel); box-shadow:var(--shadow); display:flex; align-items:center; gap:8px; padding:0 16px; color:var(--muted); text-decoration:none; font-size:14.5px; }
+.askpill svg { width:16px; height:16px; flex:none; }
+main { padding:2px 16px 24px; max-width:560px; margin:0 auto; }
+.eyebrow { font:500 11px var(--mono); letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); margin:4px 0 6px; }
+h1 { font-size:30px; letter-spacing:-1px; line-height:1.08; font-weight:600; margin:0 0 6px; }
+h1 i { font-family:var(--serif); font-weight:400; font-size:1.12em; letter-spacing:-.2px; }
+.hl { background:linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%); }
+.lead { color:var(--body); margin:0 0 16px; font-size:14.5px; }
+h3 { font:500 11px var(--mono); letter-spacing:1.1px; text-transform:uppercase; color:var(--muted); margin:22px 0 8px; }
+.hero { display:block; background:var(--ink); color:#fff; border-radius:26px; padding:20px; text-decoration:none; position:relative; overflow:hidden; margin-bottom:12px; }
+.hero b { font-size:22px; letter-spacing:-.6px; display:block; margin-top:26px; } .hero > span:not(.go):not(.badge) { color:#AAB0B8; font-size:13.5px; display:block; padding-right:60px; }
+.hero .go { position:absolute; right:16px; bottom:16px; width:46px; height:46px; border-radius:23px; background:var(--lime); color:var(--ink); display:grid; place-items:center; }
+.hero .badge { display:inline-flex; align-items:center; gap:6px; font:500 11px var(--mono); letter-spacing:1px; color:var(--lime); text-transform:uppercase; }
+.minis { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+.mini { background:var(--panel); border-radius:18px; padding:12px; box-shadow:var(--shadow); text-decoration:none; color:var(--ink); }
+.mini b { font-size:24px; letter-spacing:-.8px; display:block; } .mini span { font-size:12px; color:var(--muted); line-height:1.25; display:block; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tile { background:var(--panel); border-radius:22px; padding:16px; min-height:128px; display:flex; flex-direction:column; justify-content:space-between; text-decoration:none; color:var(--ink); box-shadow:var(--shadow); }
+.tile .ic { width:40px; height:40px; border-radius:13px; background:var(--panel2); display:grid; place-items:center; }
+.tile .ic svg { width:20px; height:20px; }
+.tile b { font-size:16px; display:block; letter-spacing:-.2px; } .tile span { font-size:12.5px; color:var(--muted); }
+.n { display:inline-block; background:var(--bad); color:#fff; border-radius:10px; font-size:11px; font-weight:700; padding:0 7px; margin-left:6px; vertical-align:2px; }
+.card { background:var(--panel); border-radius:20px; padding:15px; margin-bottom:10px; box-shadow:var(--shadow); }
+.card .t { font-weight:600; letter-spacing:-.2px; } .card .a { color:var(--body); font-size:14px; margin-top:4px; }
+.big { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border:0; border-radius:16px; padding:15px; font:600 15.5px/1.3 "Geist","Inter",system-ui,sans-serif; margin-top:10px; background:var(--ink); color:#fff; text-align:center; cursor:pointer; text-decoration:none; }
+.big.light { background:var(--panel2); color:var(--ink); }
+.big.ok { background:var(--lime); color:var(--ink); } .big.no { background:var(--panel); color:var(--bad-t); border:1px solid #F5C2C3; }
+.big:disabled { opacity:.4; }
 .step { display:flex; gap:12px; align-items:flex-start; }
-.step .num { width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; flex:none; }
-.step.done .num { background:var(--green); }
-.pv { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .pv img { width:84px; height:84px; object-fit:cover; border-radius:10px; border:1px solid var(--line); }
-.verdict { border-radius:16px; padding:18px; margin:8px 0 14px; }
-.verdict.good { background:var(--green-bg); color:var(--green); } .verdict.bad { background:var(--red-bg); color:var(--red); }
-.verdict b { font-size:24px; display:block; letter-spacing:-.4px; } .verdict span { color:var(--ink); font-size:14.5px; }
-.row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
-.row:last-child { border-bottom:0; }
+.step .num { width:30px; height:30px; border-radius:10px; background:var(--ink); color:var(--lime); display:grid; place-items:center; font:600 14px var(--mono); flex:none; }
+.step.done .num { background:var(--ok); color:#fff; }
+.pv { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .pv img { width:84px; height:84px; object-fit:cover; border-radius:14px; }
+.verdict { border-radius:26px; padding:22px; margin:4px 0 12px; }
+.verdict.good { background:var(--ok); color:#fff; } .verdict.bad { background:var(--ink); color:#fff; }
+.verdict b { font-size:30px; display:block; letter-spacing:-1px; } .verdict span { opacity:.75; font:500 12.5px var(--mono); }
+.verdict.bad b { color:var(--lime); }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 0; border-top:1px solid var(--line); text-decoration:none; color:var(--ink); }
+.row:first-child { border-top:0; }
 .tag { font-family:var(--mono); font-weight:600; }
-.chip { font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:10px; white-space:nowrap; }
-.chip.here, .chip.accept { background:var(--green-bg); color:var(--green); } .chip.store { background:var(--amber-bg); color:var(--amber); }
-.chip.away, .chip.refuse { background:var(--red-bg); color:var(--red); } .chip.none, .chip.missing { background:#F2F4F7; color:var(--muted); }
-.chip.blind { background:var(--violet-bg); color:var(--violet); }
+.chip { font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:9px; white-space:nowrap; }
+.chip.here, .chip.accept { background:var(--ok-bg); color:var(--ok-t); } .chip.store { background:var(--warn-bg); color:var(--warn-t); }
+.chip.away, .chip.refuse { background:var(--bad-bg); color:var(--bad-t); } .chip.none, .chip.missing { background:var(--panel2); color:var(--body); }
+.chip.blind { background:var(--blind-bg); color:var(--blind-t); }
 .why { font-size:13.5px; color:var(--body); margin-top:2px; }
-.rc { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
-.rc img { width:74px; height:56px; object-fit:cover; border-radius:8px; flex:none; background:#F2F4F7; border:1px solid var(--line); }
+.rc { display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:13.5px; }
+.rc img { width:74px; height:56px; object-fit:cover; border-radius:12px; flex:none; background:var(--panel2); }
 .rc .f { font:11px var(--mono); color:var(--muted); word-break:break-all; }
-.thinking { color:var(--muted); padding:12px 0; }
-.thinking::after { content:"▍"; animation:b 1s steps(1) infinite; } @keyframes b { 50% { opacity:0; } }
-.conf { font-size:13px; color:var(--muted); margin-top:8px; } .human { color:var(--amber); font-weight:600; }
-textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; font:inherit; background:#fff; }
-.mail { white-space:pre-wrap; font-size:14px; background:var(--bg); border-radius:10px; padding:10px; margin-top:8px; color:var(--body); }
-.note { font-size:14px; color:var(--amber); background:var(--amber-bg); border-radius:12px; padding:12px; margin-top:12px; }
-.ok { color:var(--green); } .bad { color:var(--red); }
+.thinking { display:flex; align-items:center; gap:10px; color:var(--muted); padding:14px 0; }
+.thinking::before { content:""; width:16px; height:16px; border-radius:50%; border:2px solid var(--line2); border-top-color:var(--ink); animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.conf { font-size:12.5px; color:var(--muted); margin-top:8px; } .human { color:var(--warn-t); font-weight:600; }
+textarea { width:100%; border:0; border-radius:20px; padding:16px; font:inherit; background:var(--panel); box-shadow:var(--shadow); resize:none; }
+textarea:focus { outline:2px solid var(--ink); }
+.mail { white-space:pre-wrap; font-size:13.5px; background:var(--panel2); border-radius:14px; padding:12px; margin-top:8px; color:var(--body); }
+.note { font-size:13.5px; color:var(--warn-t); background:var(--warn-bg); border-radius:16px; padding:12px 14px; margin-top:12px; }
+.ok { color:var(--ok-t); } .bad { color:var(--bad-t); }
+.dock { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); background:var(--ink); border-radius:30px; padding:7px; display:flex; gap:4px; z-index:10; box-shadow:0 18px 40px -16px rgba(15,17,21,.6); }
+.dock a { width:56px; height:48px; border-radius:24px; display:grid; place-items:center; color:#9AA0A8; position:relative; transition:background .18s var(--ease), color .18s; }
+.dock a.on { background:var(--lime); color:var(--ink); }
+.dock a svg { width:22px; height:22px; }
+.dock a .n { position:absolute; top:4px; right:8px; margin:0; border:2px solid var(--ink); padding:0 5px; font-size:10px; }
+main > * { animation:enter .4s var(--ease) both; }
+main > *:nth-child(2) { animation-delay:40ms; } main > *:nth-child(3) { animation-delay:80ms; } main > *:nth-child(4) { animation-delay:120ms; } main > *:nth-child(n+5) { animation-delay:160ms; }
+@keyframes enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<header><button class="back" id="back" aria-label="Back" hidden>‹</button><div><b id="title">GroundTruth</b><div class="p">Kestrel DC-1 · <span id="today"></span></div></div><span class="fict">FICTIONAL</span></header>
+<header><button class="back" id="back" aria-label="Back" hidden>‹</button>
+  <a class="mk" id="mk" href="#home" aria-label="GroundTruth home"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5.5" width="22" height="4" rx="2" fill="#D4FF3A"/><path d="M16 13.2V27M16 13.2L8.6 25.6M16 13.2l7.4 12.4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg></a>
+  <a class="askpill" href="#ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="#0F1115"/></svg>Ask the site anything…</a>
+  <span id="title" hidden></span><span id="today" hidden></span></header>
 <main id="main"></main>
+<nav class="dock" id="dock" aria-label="Main"></nav>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -73,7 +105,23 @@ function rc(r) {
 }
 const conf = (c, h) => `<div class="conf">confidence ${Math.round(c * 100)}%${h ? ' · <span class="human">needs a person</span>' : ""}</div>`;
 function say(text) { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "en-IN"; speechSynthesis.speak(u); }
-function page(title, back) { $("#title").textContent = title; $("#back").hidden = !back; window.scrollTo(0, 0); }
+const IC = {
+  home: '<path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+  delivery: '<path d="M3 7.5h11v9H3zM14 10.5h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+  rooms: '<path d="M6 20.5V4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v16M4 20.5h16"/><circle cx="14.5" cy="12.5" r="1"/>',
+  missions: '<path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  approve: '<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 13.5h4.5l1.5 2.5h5l1.5-2.5h4.5"/><path d="M9 8.6l2 2 4-4"/>',
+  ask: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', camera: '<path d="M4 8.5h3l1.5-2h7l1.5 2h3v10H4z"/><circle cx="12" cy="13.5" r="3.2"/>',
+};
+const icon = (n, w = 22) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+let BADGES = {};
+function dock(active) {
+  $("#dock").innerHTML = [["home", "Home"], ["delivery", "Delivery"], ["rooms", "Rooms"], ["missions", "Missions"], ["approve", "Approve"]]
+    .map(([k, l]) => `<a href="#${k}" class="${k === active ? "on" : ""}" aria-label="${l}">${icon(k)}${BADGES[k] ? `<span class="n">${BADGES[k]}</span>` : ""}</a>`).join("");
+}
+function page(title, back) { $("#title").textContent = title; $("#back").hidden = !back; $("#mk").hidden = !!back; window.scrollTo(0, 0);
+  const h = location.hash.slice(1); dock(h.startsWith("room") || location.pathname.startsWith("/m/room") ? "rooms" : (h || "home")); }
 $("#back").onclick = () => history.length > 1 ? history.back() : (location.hash = "#home");
 function picker(label, multiple, onpick) {
   const id = "f" + Math.random().toString(36).slice(2, 7);
@@ -84,15 +132,20 @@ function picker(label, multiple, onpick) {
 // ---------------------------------------------------------------- home
 async function home() {
   page("GroundTruth");
-  const [m, a] = await Promise.all([api("/api/missions"), api("/api/actions")]);
+  const [m, a, t] = await Promise.all([api("/api/missions"), api("/api/actions"), api("/api/tomorrow")]);
   const waiting = a.actions.filter(x => x.status === "awaiting_approval").length;
-  M.innerHTML = `<h1>What are you doing?</h1><p class="lead">Pick the job. GroundTruth checks it against the drawings, POs and schedule.</p>
+  BADGES = { missions: m.missions.length, approve: waiting }; dock("home");
+  const d = new Date(t.date + "T00:00");
+  M.innerHTML = `<div class="eyebrow">Kestrel DC-1 · fictional site</div><h1>What’s the <i>job</i>?</h1>
+    <a class="hero" href="#delivery"><span class="badge">● At the gate</span><b>A delivery arrived</b><span>Check the load against the ticket and PO before you sign</span><span class="go">${icon("arrow")}</span></a>
+    <div class="minis"><a class="mini" href="#missions"><b>${m.missions.length}</b><span>photos needed</span></a>
+      <a class="mini" href="#approve"><b>${waiting}</b><span>waiting to approve</span></a>
+      <div class="mini"><b class="${t.stalls.length ? "bad" : ""}">${t.stalls.length}</b><span>tasks stall ${d.toLocaleDateString("en-GB", { weekday: "short" })}</span></div></div>
     <div class="tiles">
-      <a class="tile main" href="#delivery"><span class="ic">🚚</span><div><b>A delivery arrived</b><span>Check the load against the ticket and PO before you sign</span></div></a>
-      <a class="tile" href="#rooms"><span class="ic">🚪</span><div><b>I’m in a room</b><span>Scan the door, see what should be here</span></div></a>
-      <a class="tile" href="#missions"><span class="ic">📍</span><div><b>Missions${m.missions.length ? `<span class="n">${m.missions.length}</span>` : ""}</b><span>Photos that settle something expensive</span></div></a>
-      <a class="tile" href="#ask"><span class="ic">💬</span><div><b>Ask</b><span>Anything about the site</span></div></a>
-      <a class="tile" href="#approve"><span class="ic">✅</span><div><b>Approve${waiting ? `<span class="n">${waiting}</span>` : ""}</b><span>Drafts waiting for a person</span></div></a>
+      <a class="tile" href="#rooms"><span class="ic">${icon("rooms", 20)}</span><div><b>I’m in a room</b><span>What should be here</span></div></a>
+      <a class="tile" href="#missions"><span class="ic">${icon("missions", 20)}</span><div><b>Missions${m.missions.length ? `<span class="n">${m.missions.length}</span>` : ""}</b><span>One photo settles it</span></div></a>
+      <a class="tile" href="#ask"><span class="ic">${icon("ask", 20)}</span><div><b>Ask</b><span>Anything about the site</span></div></a>
+      <a class="tile" href="#approve"><span class="ic">${icon("approve", 20)}</span><div><b>Approve${waiting ? `<span class="n">${waiting}</span>` : ""}</b><span>Drafts waiting</span></div></a>
     </div>`;
 }
 
@@ -101,9 +154,9 @@ async function delivery() {
   page("Delivery check", true);
   let ticket = null, load = [];
   const draw = () => {
-    const t = picker(ticket ? "Retake the ticket" : "📷 Photograph the ticket", false, f => { ticket = f[0]; draw(); });
-    const l = picker(load.length ? "＋ Add another photo of the load" : "📷 Photograph the load", true, f => { load = load.concat(f); draw(); });
-    M.innerHTML = `<h1>Before you sign</h1><p class="lead">Two photos. GroundTruth compares them with the PO and the approved models.</p>
+    const t = picker(ticket ? "Retake the ticket" : `${icon("camera", 18)} Photograph the ticket`, false, f => { ticket = f[0]; draw(); });
+    const l = picker(load.length ? "＋ Add another photo of the load" : `${icon("camera", 18)} Photograph the load`, true, f => { load = load.concat(f); draw(); });
+    M.innerHTML = `<div class="eyebrow">At the gate</div><h1>Before you <i>sign</i></h1><p class="lead">Two photos. GroundTruth compares them with the PO and the approved models.</p>
       <div class="card"><div class="step ${ticket ? "done" : ""}"><span class="num">${ticket ? "✓" : 1}</span><div style="flex:1"><div class="t">The delivery ticket</div><div class="a">Flat, all the lines in frame.</div>
         ${ticket ? `<div class="pv"><img src="${URL.createObjectURL(ticket)}" alt="ticket"></div>` : ""}${t.html}</div></div></div>
       <div class="card"><div class="step ${load.length ? "done" : ""}"><span class="num">${load.length ? "✓" : 2}</span><div style="flex:1"><div class="t">The load</div><div class="a">Every crate, labels readable. More than one photo is fine.</div>
@@ -134,7 +187,7 @@ async function check(ticket, load) {
 async function rooms() {
   page("Rooms", true);
   const b = await api("/api/blueprint");
-  M.innerHTML = `<h1>Which room?</h1><p class="lead">Or scan the QR sticker on the door: it opens the room directly.</p>` +
+  M.innerHTML = `<div class="eyebrow">Rooms</div><h1>Which <i>room</i>?</h1><p class="lead">Or scan the QR sticker on the door: it opens the room directly.</p>` +
     Object.entries(b.levels).sort().map(([lv, L]) => `<h3>${lv}</h3><div class="card" style="padding:4px 14px">${L.rooms.map(r =>
       `<a class="row" href="#room/${esc(r.id)}"><span><span class="tag">${esc(r.id)}</span> <span style="color:var(--body)">${esc(r.name.toLowerCase())}</span></span>
        <span>${r.issues ? `<span class="chip away">${r.issues} open</span>` : ""}${r.blind ? ' <span class="chip blind">can’t see</span>' : ""} ›</span></a>`).join("")}</div>`).join("");
@@ -148,10 +201,10 @@ async function room(id) {
   const mission = m.missions.find(x => x.room === r.room);
   const next = (r.answer.match(/Next: (.*?)\.?$/) || [, ""])[1];
   M.innerHTML = `<h1><span class="tag">${esc(r.room)}</span></h1><p class="lead">${esc(r.answer.split(".")[0])}</p>
-    <button class="big" id="speak">🔊 Hear this room</button>
+    <button class="big" id="speak">Hear this room</button>
     <h3>Should be here</h3><div class="card" style="padding:4px 14px">${r.items.map(i => `<div class="row"><span><span class="tag">${esc(i.tag)}</span><div class="why">${esc(i.item)}</div></span><span class="chip ${cls(i.status)}">${esc(i.status)}</span></div>`).join("") || '<div class="row why">No scheduled equipment.</div>'}
     ${r.strangers.map(t => `<div class="row"><span class="tag">${esc(t)}</span><span class="chip away">here, belongs elsewhere</span></div>`).join("")}</div>
-    ${mission ? `<div class="card" style="border-color:#FEC84B"><div class="t">📍 One photo needed here</div><div class="a">${esc(mission.ask)} It settles ${inr(mission.stake_inr)} of equipment.</div><a class="big" href="#missions">Take it</a></div>` : ""}
+    ${mission ? `<div class="card" style="background:var(--ink);color:#fff"><div class="t" style="color:var(--lime)">One photo needed here</div><div class="a">${esc(mission.ask)} It settles ${inr(mission.stake_inr)} of equipment.</div><a class="big" href="#missions">Take it</a></div>` : ""}
     <h3>What’s wrong</h3>${wrong.map(f => `<div class="card"><div class="t">${esc(f.title)}</div><div class="a">${esc(f.answer)}</div>${conf(f.confidence, f.needs_human)}</div>`).join("") || '<div class="card why">Nothing open.</div>'}
     ${next ? `<h3>Next here</h3><div class="card why">${esc(next)}</div>` : ""}
     <h3>Receipts</h3>${r.receipts.slice(0, 6).map(rc).join("")}`;
@@ -162,9 +215,9 @@ async function room(id) {
 async function missions() {
   page("Missions", true);
   const m = await api("/api/missions");
-  M.innerHTML = `<h1>Missions</h1><p class="lead">Only photos that settle something expensive. One each.</p>` +
-    (m.missions.map((x, i) => `<div class="card"><div class="t">📍 ${esc(x.room)} · ${inr(x.stake_inr)} at stake</div><div class="a">${esc(x.ask)}</div><div class="why">Why: ${esc(x.why)}</div>
-      <label class="big" for="mp${i}">📷 Take the photo</label><input id="mp${i}" type="file" accept="image/*" capture="environment" hidden data-i="${i}"><div id="up${i}"></div></div>`).join("")
+  M.innerHTML = `<div class="eyebrow">Missions</div><h1>One photo <i>settles it</i></h1><p class="lead">Only where one photo settles something expensive.</p>` +
+    (m.missions.map((x, i) => `<div class="card"><div class="t"><span class="tag">${esc(x.room)}</span> · ${inr(x.stake_inr)} at stake</div><div class="a">${esc(x.ask)}</div><div class="why">Why: ${esc(x.why)}</div>
+      <label class="big" for="mp${i}">${icon("camera", 18)} Take the photo</label><input id="mp${i}" type="file" accept="image/*" capture="environment" hidden data-i="${i}"><div id="up${i}"></div></div>`).join("")
      || `<div class="card">Nothing needs a photo right now.</div>`);
   document.querySelectorAll("input[type=file]").forEach(inp => inp.onchange = async () => {
     const out = $("#up" + inp.dataset.i); if (!inp.files[0]) return;
@@ -184,8 +237,8 @@ async function missions() {
 function ask() {
   page("Ask", true);
   const canTalk = "webkitSpeechRecognition" in window || "SpeechRecognition" in window;
-  M.innerHTML = `<h1>Ask the site</h1><textarea id="q" rows="3" placeholder="e.g. Where is CH-2?"></textarea><button class="big" id="go">Ask</button>
-    ${canTalk ? '<button class="big light" id="mic">🎤 Speak</button>' : ""}<div id="a"></div>`;
+  M.innerHTML = `<div class="eyebrow">Ask</div><h1>Ask the <i>site</i></h1><textarea id="q" rows="3" placeholder="e.g. Where is CH-2?"></textarea><button class="big" id="go">Ask</button>
+    ${canTalk ? '<button class="big light" id="mic">Speak instead</button>' : ""}<div id="a"></div>`;
   $("#go").onclick = async () => {
     const q = $("#q").value.trim(); if (!q) return;
     $("#a").innerHTML = `<div class="thinking">Reading the site and checking every receipt (15–50 s)</div>`;
@@ -196,7 +249,7 @@ function ask() {
   };
   const mic = $("#mic");
   if (mic) mic.onclick = () => { const R = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); R.lang = "en-IN";
-    R.onresult = e => { $("#q").value = e.results[0][0].transcript; $("#go").click(); }; R.onend = () => mic.textContent = "🎤 Speak"; R.start(); mic.textContent = "Listening…"; };
+    R.onresult = e => { $("#q").value = e.results[0][0].transcript; $("#go").click(); }; R.onend = () => mic.textContent = "Speak instead"; R.start(); mic.textContent = "Listening…"; };
 }
 
 // ---------------------------------------------------------------- approve
@@ -204,7 +257,7 @@ async function approve() {
   page("Approve", true);
   const r = await api("/api/actions");
   const w = r.actions.filter(a => a.status === "awaiting_approval");
-  M.innerHTML = `<h1>Waiting for you</h1><p class="lead">Nothing is sent until a person approves it. Each runs once.</p>` +
+  M.innerHTML = `<div class="eyebrow">Approve</div><h1>Waiting for <i>you</i></h1><p class="lead">Nothing is sent until a person approves it. Each runs once.</p>` +
     (w.map(a => `<div class="card"><div class="t">${esc(a.kind.toUpperCase())} · ${esc(a.subject)}</div><div class="why">To ${esc(a.to || "site team")}</div><div class="mail">${esc(a.body)}</div>
       <button class="big ok" data-a="${a.id}" data-v="approve">Approve and send</button><button class="big no" data-a="${a.id}" data-v="reject">Reject</button></div>`).join("")
      || `<div class="card">Nothing waiting.</div>`);
@@ -221,6 +274,9 @@ function route() {
 }
 window.onhashchange = route;
 api("/api/blueprint").then(b => $("#today").textContent = new Date(b.today + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }));
+Promise.all([api("/api/missions"), api("/api/actions")]).then(([m, a]) => {
+  BADGES = { missions: m.missions.length, approve: a.actions.filter(x => x.status === "awaiting_approval").length };
+  const on = $("#dock a.on"); dock(on ? on.getAttribute("href").slice(1) : "home"); });
 route();
 </script>
 </body>

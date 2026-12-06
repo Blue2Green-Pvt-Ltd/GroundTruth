@@ -317,6 +317,62 @@ def items(room: str = "", level: str = "", status: str = "", po: str = ""):
     return tools.find_items(room=room, level=level, status=status, po=po)
 
 
+@app.get("/api/dashboard")
+def dashboard_stats():
+    """Numbers for the dashboard. All computed from the event log, the checks and the indexed tables."""
+    import statistics
+    from collections import Counter, defaultdict
+    from .store import Store
+    st = tools.state()
+    s, fs, db = st["site"], st["findings"], st["store"].db
+    states = dict(Counter(r[0] for r in db.execute("SELECT status FROM item_state")))
+    total = sum(states.values())
+    buckets = [("verified", "Seen where planned", ["confirmed"]), ("onsite", "On site, not in place", ["in_store", "elsewhere"]),
+               ("unseen", "Signed for or claimed, not seen", ["ticket_only", "unconfirmed"]),
+               ("later", "Not delivered yet", ["not_delivered"]), ("missing", "Never ordered", ["never_ordered"])]
+    items = [{"key": k, "label": l, "n": sum(states.get(x, 0) for x in xs),
+              "tags": [r[0] for r in db.execute(f"SELECT tag FROM item_state WHERE status IN ({','.join('?' * len(xs))}) ORDER BY tag", xs)]}
+             for k, l, xs in buckets]
+    pay = tools.payment_check()
+    money = {k: sum(o[k] for o in pay["pos"]) for k in ("ordered_inr", "verified_inr", "hold_inr", "not_delivered_inr")}
+    tom = tools.tomorrow()
+    tasks = [{"task": t["task"], "name": t["name"], "ok": t["task"] in tom["ready"]} for t in s.tasks if t["start"] == tom["date"]]
+    floors = []
+    for lv in sorted({r["level"] for r in s.rooms.values()}):
+        rooms = [r for r, o in s.rooms.items() if o["level"] == lv]
+        tags = [t for t, p in s.plan.items() if p["room"] in rooms]
+        bad = {f["id"] for f in fs if f["severity"] in ("problem", "risk", "blind_spot") and (set(f["rooms"]) & set(rooms) or set(f["tags"]) & set(tags))}
+        floors.append({"level": lv, "rooms": len(rooms), "items": len(tags), "issues": len(bad)})
+    days = defaultdict(lambda: defaultdict(int))
+    kinds = {"photo": "photos", "ticket": "tickets", "recording": "recordings", "message": "emails"}
+    for o in st["store"].observations():
+        k = kinds.get(o["kind"])
+        if not k:
+            continue
+        when = o.get("date") if o["kind"] == "ticket" else o.get("at")
+        if when and when[:4] == "2026":
+            days[when[:10]][k] += 1
+    evidence = {"by_day": [{"day": d, **v} for d, v in sorted(days.items())],
+                "totals": {"drawings": len(s.sheets), "purchase orders": len({l["po"] for l in s.po_lines}), "tickets": len(s.tickets),
+                           "photos": len(s.photos), "recordings": len(s.recordings), "emails": len(s.by["message"])}}
+    silent = [{"room": r, "name": n, "days": d, "last": a} for r, n, d, a in
+              db.execute("SELECT room, name, days_silent, last_evidence FROM rooms WHERE room IN (SELECT planned_room FROM items) ORDER BY days_silent IS NULL DESC, days_silent DESC")]
+    sev = dict(Counter(f["severity"] for f in fs))
+    by_kind = dict(Counter(f["kind"] for f in fs if f["severity"] in ("problem", "blind_spot")))
+    jobs = [e["result"] for e in Store(config.JOURNAL).all("job_finished")]
+    secs = [j.get("seconds") for j in jobs if j.get("seconds")]
+    acts = actions.list_actions()["actions"]
+    pbs = actions.playbooks()["playbooks"]
+    agent = {"questions": len(jobs), "median_seconds": round(statistics.median(secs), 1) if secs else None,
+             "with_receipts": sum(1 for j in jobs if j.get("receipts")), "flagged": sum(1 for j in jobs if j.get("flags")),
+             "waiting": sum(a["status"] == "awaiting_approval" for a in acts), "sent": sum(a["status"] == "done" for a in acts),
+             "playbooks": len(pbs), "playbooks_approved": sum(p["approved"] for p in pbs)}
+    return {"today": config.TODAY, "tomorrow": tom["date"], "items_total": total, "items": items,
+            "truth_score": round(items[0]["n"] / total, 3) if total else 0, "money": money, "tasks": tasks, "floors": floors,
+            "evidence": evidence, "silent": silent, "severity": sev, "by_kind": by_kind, "agent": agent,
+            "missions": len(tools.missions()["missions"])}
+
+
 @app.get("/api/search")
 def search(q: str):
     return tools.search_evidence(q)

@@ -93,6 +93,14 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 - Database layer built now (Arya chose this over roadmap-only): indexed state tables + FTS5, per-tag/room indexes in the site model; measured at 10,000 items.
 - Bugs found while testing: one-line crate stencils didn't match tags (matcher now tries line, word, two words); SQLite connection used across web-server threads (now allowed, writes locked).
 
+## 6 Dec: visual redesign (Arya's sketch)
+
+- Arya: the UI looked generic. New shell from his sketch: floating dark nav rail on the left (bottom dock on phones), Ask AI pill on top.
+- New **Dashboard** home: site-truth ring (share of equipment seen where planned), equipment status bar, money split, tomorrow's tasks, the building drawn floor by floor with issues, evidence by day, days since anyone saw inside each room, needs-attention list, agent panel.
+- Look: warm grey canvas, white panels, ink; accent is hi-vis yellow-green (safety-vest colour), only on ink. Geist / Geist Mono / Instrument Serif. Status colours validated for colour-blind separation (dataviz validator) and always paired with words.
+- **Logo:** the surveyor's benchmark mark (a bar over a broad arrow): the reference everything on site is measured against. Wordmark "ground*truth*".
+- Motion is quiet: entrance stagger, count-ups, bars growing; all off under reduced-motion.
+
 ## Open questions
 
 - Teammate's name, affiliation and strengths; split of work (suggested: one on agent + MCP server, one on phone app + blueprint + video).
