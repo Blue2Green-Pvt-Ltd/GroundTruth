@@ -1,4 +1,7 @@
 // GroundTruth office app. Plain JS, no build step; every number comes from the API.
+// ?still shows every screen in its final state, without motion (screenshots, video frames)
+const STILL = new URLSearchParams(location.search).has("still");
+if (STILL) document.documentElement.classList.add("still");
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -64,7 +67,7 @@ function countUp(root) {
   $$("[data-count]", root).forEach(el => {
     const to = +el.dataset.count, fmt = el.dataset.fmt, t0 = performance.now(), dur = 700;
     const f = v => fmt === "inr" ? inr(v) : fmt === "pct" ? Math.round(v) + "%" : Math.round(v);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = f(to); return; }
+    if (STILL || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = f(to); return; }
     const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = f(to * e); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
@@ -204,7 +207,8 @@ async function loadDashboard() {
       <div class="cap" style="color:#9AA0A8;margin-top:14px">Every answer is checked in code before it leaves: each tag, PO and date must be in its receipts.</div>
       <div class="toolchips">${Object.keys(TOOLS).map(t => `<span>${t}</span>`).join("")}</div></div>
   </div>`;
-  requestAnimationFrame(() => setTimeout(() => { const r = $("#ringv"); if (r) r.style.strokeDashoffset = C * (1 - d.truth_score); }, 60));
+  const ringTo = () => { const r = $("#ringv"); if (r) r.style.strokeDashoffset = C * (1 - d.truth_score); };
+  if (STILL) ringTo(); else requestAnimationFrame(() => setTimeout(ringTo, 60));
   countUp($("#p-dashboard"));
 }
 document.addEventListener("click", e => {

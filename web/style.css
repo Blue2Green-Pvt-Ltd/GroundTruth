@@ -307,6 +307,7 @@ details.more summary::before { content: "+ "; }
 .page.on .bento > *, .page.on .stagger > * { animation: enter .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .page.on .head { animation: enter .4s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
 @media (max-width: 1200px) { .c3, .c4, .c5 { grid-column: span 6; } .c7, .c8 { grid-column: span 12; } .cols2, .bpwrap { grid-template-columns: 1fr; } }
 
 .toolchips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }

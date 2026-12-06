@@ -83,6 +83,7 @@ main > * { animation:enter .4s var(--ease) both; }
 main > *:nth-child(2) { animation-delay:40ms; } main > *:nth-child(3) { animation-delay:80ms; } main > *:nth-child(4) { animation-delay:120ms; } main > *:nth-child(n+5) { animation-delay:160ms; }
 @keyframes enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation:none !important; transition:none !important; } }
+.still *, .still *::before { animation:none !important; transition:none !important; }
 </style>
 </head>
 <body>
@@ -93,6 +94,7 @@ main > *:nth-child(2) { animation-delay:40ms; } main > *:nth-child(3) { animatio
 <main id="main"></main>
 <nav class="dock" id="dock" aria-label="Main"></nav>
 <script>
+if (new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("still");
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const api = async (p, o) => { const r = await fetch(p, o); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; };
@@ -121,7 +123,7 @@ function dock(active) {
     .map(([k, l]) => `<a href="#${k}" class="${k === active ? "on" : ""}" aria-label="${l}">${icon(k)}${BADGES[k] ? `<span class="n">${BADGES[k]}</span>` : ""}</a>`).join("");
 }
 function page(title, back) { $("#title").textContent = title; $("#back").hidden = !back; $("#mk").hidden = !!back; window.scrollTo(0, 0);
-  const h = location.hash.slice(1); dock(h.startsWith("room") || location.pathname.startsWith("/m/room") ? "rooms" : (h || "home")); }
+  const h = location.hash.slice(1); dock(h.startsWith("room") || location.pathname.startsWith("/m/room") ? "rooms" : h.startsWith("delivery") ? "delivery" : (h || "home")); }
 $("#back").onclick = () => history.length > 1 ? history.back() : (location.hash = "#home");
 function picker(label, multiple, onpick) {
   const id = "f" + Math.random().toString(36).slice(2, 7);
@@ -170,8 +172,16 @@ async function delivery() {
 async function check(ticket, load) {
   M.innerHTML = `<h1>Checking…</h1><div class="thinking">Reading the ticket and every crate, then comparing with the PO and the submittal log</div>`;
   const fd = new FormData(); fd.append("ticket", ticket); load.forEach(f => fd.append("load", f));
-  try {
-    const r = await api("/api/delivery", { method: "POST", body: fd });
+  try { verdict(await api("/api/delivery", { method: "POST", body: fd })); }
+  catch (e) { M.innerHTML = `<h1>Couldn’t check it</h1><p class="bad">${esc(e.message)}</p><a class="big" href="#delivery">Try again</a>`; }
+}
+async function lastCheck() {
+  page("Delivery check", true);
+  M.innerHTML = `<div class="thinking">Opening the last gate check</div>`;
+  try { verdict(await api("/api/delivery/last")); } catch (e) { M.innerHTML = `<h1>No gate checks yet</h1><a class="big" href="#delivery">Check a delivery</a>`; }
+}
+function verdict(r) {
+  {
     const good = r.sign_for === r.of && r.of > 0;
     M.innerHTML = `<div class="verdict ${good ? "good" : "bad"}"><b>${good ? `Sign for all ${r.of}` : `Sign for ${r.sign_for} of ${r.of}`}</b><span>${esc(r.ticket || "")} · ${esc(r.po || "")}</span></div>
       <div class="card">${(r.lines || []).map(l => `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><span class="tag">${esc(l.line)}</span><span class="chip ${l.verdict}">${l.verdict === "accept" ? "Accept" : l.verdict === "refuse" ? "Refuse" : "Not in the load"}</span></div>${l.why ? `<div class="why">${esc(l.why)}</div>` : ""}</div>`).join("")}</div>
@@ -180,7 +190,7 @@ async function check(ticket, load) {
       ${conf(r.confidence, r.needs_human)}
       <h3>Receipts</h3>${r.receipts.map(rc).join("")}
       <a class="big light" href="#home">Done</a>`;
-  } catch (e) { M.innerHTML = `<h1>Couldn’t check it</h1><p class="bad">${esc(e.message)}</p><a class="big" href="#delivery">Try again</a>`; }
+  }
 }
 
 // ---------------------------------------------------------------- B. rooms
@@ -270,6 +280,7 @@ function route() {
   const h = location.hash.slice(1);
   if (!h && roomPath) return room(decodeURIComponent(roomPath));
   if (h.startsWith("room/")) return room(decodeURIComponent(h.slice(5)));
+  if (h === "delivery/last") return lastCheck();
   ({ delivery, rooms, missions, ask, approve }[h] || home)();
 }
 window.onhashchange = route;

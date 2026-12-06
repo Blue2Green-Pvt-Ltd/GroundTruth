@@ -307,6 +307,20 @@ async def delivery(ticket: UploadFile = File(...), load: list[UploadFile] = File
     return await run_in_threadpool(gate.check, rel[0], rel[1:])
 
 
+@app.get("/api/delivery/last")
+def delivery_last():
+    """Re-open the most recent gate check (deterministic: no model calls, the photos were read on upload)."""
+    from . import gate
+    if not os.path.isdir(config.INBOX):
+        raise HTTPException(404, "no gate checks yet")
+    tickets = sorted(f for f in os.listdir(config.INBOX) if f.upper().startswith("TICKET_"))
+    if not tickets:
+        raise HTTPException(404, "no gate checks yet")
+    stamp = tickets[-1][len("TICKET_"):-len(".jpg")]
+    load = sorted(f"inbox/{f}" for f in os.listdir(config.INBOX) if f.startswith(f"IMG_{stamp}_"))
+    return gate.check(f"inbox/{tickets[-1]}", load)
+
+
 @app.get("/api/payments")
 def payments(po: str = ""):
     return tools.payment_check(po)
