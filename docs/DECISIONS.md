@@ -82,6 +82,8 @@ Working name: **GroundTruth**, tagline "Amber, ask the site anything".
 ## Step 8a: pitch deck (5 Dec, night)
 
 - 10-slide deck as a Claude artifact (private until shared): https://claude.ai/artifact/BBs6S37NYkLeLKLqLABYtj . Downloads as PDF or PPTX for Devpost.
+- 6 Dec: deck rebuilt in the new brand with Kaya's three Track 2 examples, the five storyboards, the dashboard, the gate check, tonight + payments, and the scale test. Screens in `assets/deck2/` (captured with `?still`).
+- Video points: `docs/VIDEO.md` (beats, judging-criteria checklist, demo-state prep).
 - Story: problem → two sites → blueprint → ask with receipts → tomorrow's failures → on site (missions, talking rooms) → LLM reads / code compares / people approve → results → what's next.
 - Placeholders to fill before submitting: teammate name, affiliations (cover, last slide), repo URL (last slide).
 - Screenshots in `assets/deck/` come from the real app (headless Chrome; dashboard deep links like `/#item=CH-2`, `/#tab=tomorrow`, `/#ask=…`).
