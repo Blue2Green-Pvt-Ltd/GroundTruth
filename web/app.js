@@ -127,6 +127,23 @@ $("#askform").onsubmit = async e => {
   } catch (err) { sheet("Ask the site", "Something went wrong", `<div class="flags">${esc(err.message)}</div>`); }
 };
 
+
+// The building, floor by floor, stacked in 3D. Drawn L1 first so each higher floor paints over the one below.
+function buildingStack(floors, current = null, small = false) {
+  const gap = small ? 42 : 54, n = floors.length;
+  return `<div class="stack${small ? " sm" : ""}">${floors.map((f, idx) => { const L = BP.levels[f.level], k = n - 1 - idx, cur = f.level === current;
+    return `<div class="slab${cur ? " cur" : ""}" data-level="${f.level}" style="top:${k * gap - (small ? 14 : 26)}px" title="${f.level}: ${f.issues} open issues"><svg viewBox="-1 -1 62 38" width="100%" height="100%">
+      <rect x="0" y="0" width="60" height="36" rx="1.5" fill="${cur ? "#FBFFE8" : "#fff"}" stroke="#0F1115" stroke-width="${cur ? 1.6 : .9}"/>
+      ${L.rooms.map(r => `<rect x="${r.rect[0]}" y="${r.rect[1]}" width="${r.rect[2]}" height="${r.rect[3]}" fill="${r.blind ? "#7A5AF822" : "none"}" stroke="#B9BCB4" stroke-width=".5"/>`).join("")}
+      ${L.items.map(i => `<rect x="${i.rect[0]}" y="${i.rect[1]}" width="${i.rect[2]}" height="${i.rect[3]}" fill="${i.problem ? "#E5484D" : "#0F1115"}" opacity="${i.problem ? 1 : .55}"/>`).join("")}
+      ${L.items.filter(i => i.problem).map(i => `<circle cx="${i.rect[0] + i.rect[2] / 2}" cy="${i.rect[1] + i.rect[3] / 2}" r="2.6" fill="#E5484D" opacity=".25"/>`).join("")}</svg></div>
+    <div class="slabl${cur ? " cur" : ""}" style="top:${k * gap + (small ? 20 : 30)}px">${f.level}<span class="n ${f.issues ? "" : "zero"}">${f.issues}</span></div>`; }).join("")}</div>`;
+}
+// Open issues per floor, from the findings (same rule as the dashboard API).
+function floorIssues() {
+  return ["L1", "L2", "L3", "L4"].filter(lv => BP.levels[lv]).map(lv => { const L = BP.levels[lv], rooms = new Set(L.rooms.map(r => r.id)), tags = new Set(L.items.map(i => i.tag));
+    return { level: lv, issues: FIND.filter(f => ["problem", "risk", "blind_spot"].includes(f.severity) && (f.rooms.some(r => rooms.has(r)) || f.tags.some(t => tags.has(t)))).length }; });
+}
 // ------------------------------------------------------------------ dashboard
 const BUCKET_CLS = { verified: "v-ok", onsite: "v-warn", unseen: "v-blind", later: "v-neutral", missing: "v-bad" };
 const EVC = { photos: "#257de0", tickets: "#f47230", recordings: "#00b894", emails: "#f2a600" };
@@ -163,13 +180,7 @@ async function loadDashboard() {
     <div class="panel click c3" style="--i:3" data-go="#tonight"><div class="ptitle">Tomorrow · ${fmtDay(d.tomorrow, { weekday: "short", day: "numeric" })}</div>
       <div class="tasks">${d.tasks.map(t => `<div class="task" title="${esc(t.name)}"><span class="st ${t.ok ? "ok" : "no"}">${ico(t.ok ? "check" : "x")}</span><span class="id">${esc(t.task)}</span><span class="nm">${esc(t.name)}</span></div>`).join("")}</div></div>
     <div class="panel c4" style="--i:4"><div class="ptitle">Building <span class="go">open issues per floor</span></div>
-      <div class="stack">${d.floors.map((f, idx) => { const L = BP.levels[f.level], k = d.floors.length - 1 - idx;   // draw L1 first so each higher floor paints over the one below; L4 sits on top
-        return `<div class="slab" data-level="${f.level}" style="top:${k * 54 - 26}px" title="${f.level}: ${f.issues} open issues"><svg viewBox="-1 -1 62 38" width="100%" height="100%">
-          <rect x="0" y="0" width="60" height="36" rx="1.5" fill="#fff" stroke="#0F1115" stroke-width=".9"/>
-          ${L.rooms.map(r => `<rect x="${r.rect[0]}" y="${r.rect[1]}" width="${r.rect[2]}" height="${r.rect[3]}" fill="${r.blind ? "#7A5AF822" : "none"}" stroke="#B9BCB4" stroke-width=".5"/>`).join("")}
-          ${L.items.map(i => `<rect x="${i.rect[0]}" y="${i.rect[1]}" width="${i.rect[2]}" height="${i.rect[3]}" fill="${i.problem ? "#E5484D" : "#0F1115"}" opacity="${i.problem ? 1 : .55}"/>`).join("")}
-          ${L.items.filter(i => i.problem).map(i => `<circle cx="${i.rect[0] + i.rect[2] / 2}" cy="${i.rect[1] + i.rect[3] / 2}" r="2.6" fill="#E5484D" opacity=".25"/>`).join("")}</svg></div>
-        <div class="slabl" style="top:${k * 54 + 30}px">${f.level}<span class="n ${f.issues ? "" : "zero"}">${f.issues}</span></div>`; }).join("")}</div></div>
+      ${buildingStack(d.floors)}</div>
 
     <div class="panel c7" style="--i:5"><div class="ptitle">Evidence coming in, by day <span class="go">${Object.values(d.evidence.totals).reduce((a, b) => a + b, 0)} files read</span></div>
       <div class="cols">${days.map((x, i) => `<div class="col" data-tip="${esc(fmtDay(x.day))}: ${Object.keys(EVC).filter(k => x[k]).map(k => x[k] + " " + k).join(", ")}">${Object.keys(EVC).filter(k => x[k]).map(k =>
@@ -199,7 +210,8 @@ async function loadDashboard() {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-bucket]"); if (b) return openBucket(b.dataset.bucket);
   const it = e.target.closest("[data-item]"); if (it) return openItem(it.dataset.item);
-  const lv = e.target.closest("[data-level]"); if (lv) { location.hash = `#blueprint&level=${lv.dataset.level}`; return; }
+  const lv = e.target.closest("[data-level]");
+  if (lv) { if ($("#p-blueprint").classList.contains("on")) { LEVEL = lv.dataset.level; drawFloors(); drawBlueprint(); } else location.hash = `#blueprint&level=${lv.dataset.level}`; return; }
   const hb = e.target.closest(".hb[data-room]"); if (hb) { location.hash = `#blueprint&room=${hb.dataset.room}`; return; }
   const g = e.target.closest("[data-go]"); if (g && !e.target.closest("a")) location.hash = g.dataset.go;
 });
@@ -315,7 +327,8 @@ function drawBlueprint() {
   setVB();
   const tags = new Set(L.items.map(i => i.tag).concat(allItems().filter(i => i.seen_level === LEVEL).map(i => i.tag))), rooms = new Set(L.rooms.map(r => r.id));
   const here = FIND.filter(f => f.severity !== "settled" && (f.tags.some(t => tags.has(t)) || f.rooms.some(r => rooms.has(r))));
-  $("#bpside").innerHTML = `<div class="panel"><div class="ptitle">On this floor <span class="go">${here.length} open</span></div><div class="frows">${here.map(x => `<div class="frow" data-finding="${esc(x.id)}"><span class="ic ${x.severity}">${ico(SEVICO[x.severity])}</span><div><div class="t" style="font-size:12.5px">${esc(x.title)}</div><div class="s">${SEVTXT[x.severity]}</div></div><span></span></div>`).join("") || '<div class="muted" style="font-size:13px">Nothing open on this floor.</div>'}</div></div>
+  $("#bpside").innerHTML = `<div class="panel"><div class="ptitle">Building <span class="go">click a floor</span></div>${buildingStack(floorIssues(), LEVEL, true)}</div>
+    <div class="panel"><div class="ptitle">On this floor <span class="go">${here.length} open</span></div><div class="frows">${here.map(x => `<div class="frow" data-finding="${esc(x.id)}"><span class="ic ${x.severity}">${ico(SEVICO[x.severity])}</span><div><div class="t" style="font-size:12.5px">${esc(x.title)}</div><div class="s">${SEVTXT[x.severity]}</div></div><span></span></div>`).join("") || '<div class="muted" style="font-size:13px">Nothing open on this floor.</div>'}</div></div>
     <div class="panel"><div class="ptitle">Key</div><div class="key">
       <span><i style="background:var(--ink)"></i>Seen where planned</span><span><i style="background:var(--bad)"></i>Seen in the wrong place</span>
       <span><i style="border:1.5px dashed var(--blue)"></i>Where the drawing wants it</span><span><i style="border:2px solid var(--bad)"></i>Missing: never ordered</span>
