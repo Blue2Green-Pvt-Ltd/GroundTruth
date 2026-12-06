@@ -139,8 +139,8 @@ def shot_for(i, when, device, room, kind, subjects):
         objs.append(u)
         px = u["w"] / 2 - 0.75   # nameplate centre x on the front face
         sign["x"] = px + rng.uniform(-0.6, 0.2)
-        sign["z"] = max(u["h"] + 1.05, 2.6)
-        dist = 3.0 if u["cat"] != "pump" else 2.2
+        sign["z"] = max(u["h"] + (1.7 if u["cat"] == "generator" else 1.05), 2.6)   # a generator is deep: lift its sign clear
+        dist = {"pump": 2.2, "generator": 4.2}.get(u["cat"], 3.0)
         cam = {"loc": (px + rng.uniform(0.2, 0.7), -u["d"] / 2 - dist, 1.55 + rng.uniform(-0.1, 0.15)),
                "look": (px, 0.0, (1.25 + sign["z"]) / 2), "lens": 24}
     elif kind == "room" and subjects and subjects[0].startswith("CRAH"):
@@ -163,7 +163,7 @@ def shot_for(i, when, device, room, kind, subjects):
         cam = {"loc": (-2.5, -6.0, 1.6), "look": (0.4, 0.0, 1.5), "lens": 24}
     elif kind == "crates":
         for k, t in enumerate(subjects):
-            objs.append(crate(t, -2.2 + k * 2.2 + rng.uniform(-0.15, 0.15), rng.uniform(-0.3, 0.3),
+            objs.append(crate(t, (-0.4 if len(subjects) == 1 else -2.2 + k * 2.2) + rng.uniform(-0.15, 0.15), rng.uniform(-0.3, 0.3),
                               rot=rng.uniform(-8, 8)))
         if room == "G-03":
             objs.append({"type": "post", "tex": bay_sign("C"), "x": 3.9, "y": 0.6})
@@ -176,6 +176,12 @@ def shot_for(i, when, device, room, kind, subjects):
         objs.append(crate("GEN-02", 5.3, 0.9, size=(4.6, 1.9, 2.3)))
         sign["x"] = -2.8; sign["z"] = 3.2
         cam = {"loc": (1.2, -6.0, 1.7), "look": (0.0, 0.0, 1.4), "lens": 24}
+    elif kind == "units":   # a few units set side by side, tag labels facing the camera
+        n = len(subjects)
+        for k, t in enumerate(subjects):
+            objs.append(unit(t, (k - (n - 1) / 2) * 2.4, plate=True))
+        sign["x"] = -0.2; sign["z"] = 2.4
+        cam = {"loc": (rng.uniform(-0.3, 0.3), -4.6, 1.5), "look": (0.0, 0.0, 1.0), "lens": 24}
     elif kind == "bare":   # an empty room: only the sign and a cable tray
         objs.append({"type": "tray", "x": 0.0, "y": 0.0})
         sign["x"] = 0.8; sign["z"] = 1.85
@@ -233,10 +239,10 @@ def missions():
 
 
 def gate():
-    """Storyboard A demo: the load photo for ticket DT-0462 (assets/gate_demo/)."""
+    """Storyboard A demo: the load photos for tickets DT-0462, DT-0465, DT-0466 (assets/gate_demo/)."""
     global OUT
     OUT = os.path.join(ROOT, "assets", "gate_demo")
-    shots = [shot_for(200, *S.GATE_PHOTO)]
+    shots = [shot_for(200, *S.GATE_PHOTO)] + [shot_for(201 + i, *g["photo"]) for i, g in enumerate(S.GATE_MORE)]
     os.makedirs(os.path.join(CACHE, "raw"), exist_ok=True)
     plan = os.path.join(CACHE, "shots.json")
     json.dump(shots, open(plan, "w"), indent=1)

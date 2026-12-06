@@ -368,7 +368,8 @@ def dashboard_stats():
             days[when[:10]][k] += 1
     evidence = {"by_day": [{"day": d, **v} for d, v in sorted(days.items())],
                 "totals": {"drawings": len(s.sheets), "purchase orders": len({l["po"] for l in s.po_lines}), "tickets": len(s.tickets),
-                           "photos": len(s.photos), "recordings": len(s.recordings), "emails": len(s.by["message"])}}
+                           "photos": len(s.photos), "recordings": len(s.recordings), "emails": len(s.by["message"]),
+                           "invoices": len(s.by.get("invoice", []))}}
     silent = [{"room": r, "name": n, "days": d, "last": a} for r, n, d, a in
               db.execute("SELECT room, name, days_silent, last_evidence FROM rooms WHERE room IN (SELECT planned_room FROM items) ORDER BY days_silent IS NULL DESC, days_silent DESC")]
     sev = dict(Counter(f["severity"] for f in fs))

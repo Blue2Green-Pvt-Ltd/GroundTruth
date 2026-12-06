@@ -227,10 +227,32 @@ def inr(v):
     return f"₹{v:,}"
 
 
+def _invoiced(s, po, units, rec):
+    """Each invoice line against what is verified: a unit is paid once, only if it is verified on site."""
+    invs = [i for i in s.by.get("invoice", []) if key(i["po"] or "") == key(po)]
+    verdict = {u["tag"]: u for u in units}
+    paid, pay_now, twice, held = set(), 0, [], []
+    for l in sorted((l for l in s.by.get("invoice_line", []) if key(l["po"] or "") == key(po)), key=lambda l: (l["invoice"], l["line"])):
+        rec.append(checks.rc(l["receipt"], f"{l['invoice']} line {l['line']}: {l['qty']} x {l['item']} ({l['ref']}) {inr(l['amount_inr'])}"))
+        per = l["amount_inr"] // max(len(l["tags"]), 1)
+        for t in l["tags"]:
+            u = verdict.get(t)
+            if t in paid:
+                twice.append({"tag": t, "ref": l["ref"], "invoice": l["invoice"], "inr": per})
+            elif u and u["verdict"] == "verified":
+                pay_now += per
+            else:
+                held.append({"tag": t, "inr": per, "why": (u or {}).get("why") or f"{t} is not on {po}"})
+            paid.add(t)
+    return {"invoices": [{"invoice": i["invoice"], "date": i["date"], "amount_inr": i["amount_inr"]} for i in invs],
+            "invoiced_inr": sum(i["amount_inr"] for i in invs), "pay_now_inr": pay_now, "billed_twice": twice, "invoice_held": held}
+
+
 def payment_check(po: str = "") -> dict:
     """Before paying a vendor: for a PO (or all POs), the value verified on site, the value to hold and why, and what is
     not delivered yet. Hold = signed for but never seen, wrong model, delivery claimed but unconfirmed or contradicted,
-    or a duplicate ticket. A unit in the wrong room is a site problem, not a payment one: noted, not held."""
+    or a duplicate ticket. A unit in the wrong room is a site problem, not a payment one: noted, not held.
+    Where the vendor's invoice is in the evidence: how much of it is safe to pay now, and any unit billed twice."""
     st = state()
     s, fs = st["site"], st["findings"]
     pos = sorted({l["po"] for l in s.po_lines if not po or key(l["po"]) == key(po)})
@@ -273,10 +295,16 @@ def payment_check(po: str = "") -> dict:
         later = sum(u["value_inr"] for u in units if u["verdict"] == "not_delivered")
         out.append({"po": p, "vendor": lines[0]["vendor"], "ordered_inr": ordered, "verified_inr": verified, "hold_inr": hold,
                     "not_delivered_inr": later, "units": units,
-                    "do_not_pay_tickets": [f["duplicate"] for f in dup]})
+                    "do_not_pay_tickets": [f["duplicate"] for f in dup], **_invoiced(s, p, units, rec)})
         used += [f for f in dup if f not in used]
     def line(o):
         txt = f"{o['po']} ({o['vendor']}): {inr(o['ordered_inr'])} ordered; {inr(o['verified_inr'])} verified on site"
+        if o["invoices"]:
+            txt += (f"; invoice {', '.join(i['invoice'] for i in o['invoices'])} asks for {inr(o['invoiced_inr'])}, "
+                    f"pay {inr(o['pay_now_inr'])} of it now")
+            if o["billed_twice"]:
+                txt += (f" ({', '.join(b['tag'] for b in o['billed_twice'])} billed a second time on {o['billed_twice'][0]['ref']}: "
+                        f"don't pay {inr(sum(b['inr'] for b in o['billed_twice']))} twice)")
         if o["hold_inr"]:
             txt += f"; hold {inr(o['hold_inr'])}: " + "; ".join(u["why"] for u in o["units"] if u["verdict"] == "hold")
         if o["not_delivered_inr"]:
@@ -289,6 +317,8 @@ def payment_check(po: str = "") -> dict:
         return txt + "."
     tot = lambda k: sum(o[k] for o in out)
     head = (f"Across {len(out)} POs: {inr(tot('verified_inr'))} verified, {inr(tot('hold_inr'))} to hold. " if len(out) > 1 else "")
+    if len(out) > 1 and tot("invoiced_inr"):
+        head += f"Invoices received ask for {inr(tot('invoiced_inr'))}; {inr(tot('pay_now_inr'))} of that is safe to pay now. "
     return env(head + " ".join(line(o) for o in out), used, rec, 0.9,
                needs_human=any(o["hold_inr"] or o["do_not_pay_tickets"] for o in out), pos=out)
 

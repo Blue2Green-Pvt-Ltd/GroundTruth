@@ -1,8 +1,10 @@
 """Generate the paper side of the evidence pack from spec.py.
 
-    python tools/gen/gen_docs.py
+    python tools/gen/gen_docs.py                  # everything
+    python tools/gen/gen_docs.py invoices logs    # only some parts (drawings pos tickets logs invoices gate)
 
-Writes evidence/kestrel-dc1/{drawings,pos,tickets,emails}/ plus schedule.csv and submittals.csv.
+Writes evidence/kestrel-dc1/{drawings,pos,tickets,emails,invoices}/ plus schedule.csv and submittals.csv,
+and the gate-demo tickets to assets/gate_demo/.
 Deterministic (fixed seeds), free, safe to rerun.
 """
 import csv, os, random, math
@@ -290,5 +292,49 @@ def logs():
     print("logs + emails:", len(S.EMAILS))
 
 
+# ---------------------------------------------------------------- vendor invoices
+def invoices():
+    st = getSampleStyleSheet()
+    for inv in S.INVOICES:
+        vendor = S.VENDORS[inv["po"]][0]
+        doc = SimpleDocTemplate(out("invoices", f"{inv['no']}.pdf"), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
+                                title=f"{inv['no']} {vendor}", subject=S.FICTIONAL)
+        el = [Paragraph(f"<font color='#b00'><b>{S.FICTIONAL.upper()}</b></font>", st["Normal"]), Spacer(1, 6),
+              Paragraph(f"<b>{vendor}</b> - Tax Invoice", st["Title"]),
+              Table([["Invoice number", inv["no"], "Date", inv["date"]], ["Customer PO", inv["po"], "Bill to", S.PROJECT["contractor"]],
+                     ["Project", S.PROJECT["name"], "Terms", "Net 45 from invoice"]],
+                    colWidths=[30 * mm, 56 * mm, 20 * mm, 66 * mm],
+                    style=[("FONT", (0, 0), (-1, -1), "Helvetica", 9), ("FONT", (0, 0), (0, -1), "Helvetica-Bold", 9),
+                           ("FONT", (2, 0), (2, -1), "Helvetica-Bold", 9), ("GRID", (0, 0), (-1, -1), 0.4, colors.grey)]),
+              Spacer(1, 10)]
+        rows = [["Line", "Delivery ref", "Tags", "Description", "Qty", "Unit INR", "Amount INR"]]
+        total = 0
+        for i, (ref, tags, desc, qty, unit) in enumerate(inv["lines"], 1):
+            total += qty * unit
+            rows.append([str(i), Paragraph(ref, st["BodyText"]), Paragraph(", ".join(tags), st["BodyText"]),
+                         Paragraph(desc, st["BodyText"]), str(qty), f"{unit:,}", f"{qty * unit:,}"])
+        rows.append(["", "", "", "", "", "Total", f"{total:,}"])
+        el.append(Table(rows, colWidths=[10 * mm, 26 * mm, 40 * mm, 40 * mm, 10 * mm, 20 * mm, 26 * mm], repeatRows=1,
+                        style=[("FONT", (0, 0), (-1, -1), "Helvetica", 8.5), ("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 8.5),
+                               ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e6e6e6")), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                               ("GRID", (0, 0), (-1, -2), 0.4, colors.grey), ("FONT", (-2, -1), (-1, -1), "Helvetica-Bold", 9)]))
+        el += [Spacer(1, 14), Paragraph("Payment due within 45 days of invoice. Goods as per the delivery notes referenced above.",
+                                        st["BodyText"]), Spacer(1, 24), Paragraph("For the vendor: Accounts (role ID ACC-01)", st["BodyText"])]
+        doc.build(el)
+    print("invoices:", len(S.INVOICES))
+
+
+def gate():
+    """Storyboard A demo tickets (assets/gate_demo/), uploaded from the phone; not part of the evidence pack."""
+    d = os.path.join(ROOT, "assets", "gate_demo")
+    os.makedirs(d, exist_ok=True)
+    for t in [S.GATE_TICKET] + [g["ticket"] for g in S.GATE_MORE]:
+        ticket_image(t, random.Random(t["no"])).save(os.path.join(d, f"TICKET_{t['no']}.jpg"), quality=82)
+    print("gate tickets:", 1 + len(S.GATE_MORE))
+
+
 if __name__ == "__main__":
-    drawings(); purchase_orders(); tickets(); logs()
+    import sys
+    parts = {"drawings": drawings, "pos": purchase_orders, "tickets": tickets, "logs": logs, "invoices": invoices, "gate": gate}
+    for name in (sys.argv[1:] or ["drawings", "pos", "tickets", "logs", "invoices"]):
+        parts[name]()

@@ -77,6 +77,9 @@ def _texts(o):
         txt = " ".join(str(v) for v in [o.get("ticket_no"), o.get("po"), o.get("deliver_to"), o.get("vendor")] if v)
         txt += " " + " ".join(f"{l.get('tag')} {l.get('description') or ''} {l.get('serial') or ''}" for l in o["lines"])
         return [(txt, f"ticket {o.get('ticket_no')}", {})]
+    if k == "invoice_line":
+        return [(f"{o['invoice']} {o['po']} {o['ref']} {' '.join(o['tags'])} {o['item']} qty {o['qty']} INR {o['amount_inr']}",
+                 f"invoice {o['invoice']}", {"row": r.get("row")})]
     if k in ("submittal", "task", "po_line", "plan_item", "claim"):
         q = r.get("quote") or " ".join(str(v) for kk, v in o.items() if kk not in ("receipt", "kind") and isinstance(v, (str, int)))
         return [(q, k.replace("_", " "), {"row": r.get("row")})]

@@ -13,8 +13,11 @@ def main(argv):
         return
     if cmd == "reset-demo":   # clear phone uploads, approvals and playbooks so the demo can be replayed
         import shutil
-        for d in (config.INBOX, os.path.join(config.ROOT, "outbox"), os.path.dirname(config.JOURNAL)):
+        for d in (config.INBOX, os.path.join(config.ROOT, "outbox")):
             shutil.rmtree(d, ignore_errors=True)
+        for f in (config.JOURNAL, config.JOURNAL + "-wal", config.JOURNAL + "-shm"):   # the journal file only, never its folder
+            if os.path.exists(f):
+                os.remove(f)
         from .ingest import ingest
         ingest(fresh=True)
         return

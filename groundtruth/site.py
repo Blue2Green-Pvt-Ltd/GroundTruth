@@ -156,10 +156,12 @@ class Site:
         return bool(self._sig.get(tag)) or any(st["type"] in ("present", "arrived") for st in self._stmt.get(tag, []))
 
     def location(self, tag):
-        """Newest evidence of where a tag is: photo, a statement naming it in a room, or a ticket's drop point."""
-        ev = [("photo", s["at"], s["room"], s["receipt"]) for s in self.sightings_of(tag) if s["room"]]
-        ev += [("statement", st["at"], st["rooms"][0], st["receipt"]) for st in self._stmt.get(tag, [])
-               if st.get("rooms") and st["type"] in ("present", "arrived")]
+        """Newest evidence of where a tag is: photo, a statement naming it in a room, or a ticket's drop point.
+        A spoken "it's here" never outweighs a photo with the room sign in it (a room name heard in speech is the
+        weaker reading); a spoken "it arrived" / "we moved it" does, if it is newer."""
+        photos = [("photo", s["at"], s["room"], s["receipt"]) for s in self.sightings_of(tag) if s["room"]]
+        ev = photos + [("statement", st["at"], st["rooms"][0], st["receipt"]) for st in self._stmt.get(tag, [])
+                       if st.get("rooms") and (st["type"] == "arrived" or (st["type"] == "present" and not photos))]
         ev += [("ticket", t["at"], t["room"], t["receipt"]) for t, l in self.tickets_for(tag) if t["room"]]
         if not ev:
             return None

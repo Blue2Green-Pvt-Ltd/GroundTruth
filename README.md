@@ -31,8 +31,10 @@ See `docs/STORYBOARDS.md`. **A** the gate: check a delivery against the ticket a
 for approval (dashboard *Today*). **D** ask anything (search bar, phone). **E** Amber before paying a vendor
 (MCP `payment_check`, dashboard *Payments*).
 
-Demo files: `assets/gate_demo/` (ticket DT-0462 + load photo for A; one crate is the rejected AX-120 model) and
-`assets/mission_photos/` (B).
+Demo files: `assets/gate_demo/` holds three deliveries for A, each a ticket and a load photo: DT-0462 (one crate is the
+rejected AX-120 model: sign for 1 of 2), DT-0465 (the pump DT-0457 was short: sign, and it closes the shortfall) and
+DT-0466 (the battery string Kavach said came on 28 Nov: sign, and the email is shown to be wrong).
+`assets/mission_photos/` holds the photos for B (see below).
 
 ## Scale
 
@@ -55,7 +57,8 @@ python -m groundtruth.web        # office dashboard: http://localhost:8800   pho
 - **Phone** (`/m`): missions with the camera, talking rooms (`/m/room/P-301`, also behind each room's QR code, read aloud
   by the phone), ask, approve. Mission photos go to `evidence/kestrel-dc1/inbox/`, are read, and the site is re-checked.
 - Demo mission photos: `assets/mission_photos/` (B-201 settles the 9-day blind spot; B-301 shows BATT-B's room empty,
-  which turns "can't confirm" into "vendor claim contradicted"). `python -m groundtruth reset-demo` clears uploads,
+  which turns "can't confirm" into "vendor claim contradicted"; P-301 shows CHWP-1 and CHWP-2 set in the plant room, so
+  tomorrow's chilled-water commissioning no longer stalls on pumps). `python -m groundtruth reset-demo` clears uploads,
   approvals and playbooks.
 
 ## Connect Amber (or Claude Desktop) over MCP
@@ -96,9 +99,10 @@ Every company, product, model, serial and person in it is invented and labelled 
 | `drawings/` | 12 sheets (level plans + equipment schedules), SVG and PDF |
 | `pos/` | 7 purchase orders (PDF) |
 | `tickets/` | 12 delivery tickets (scanned JPG) |
-| `photos/` | 20 site photos (EXIF date and device ID) |
-| `audio/` | site walk recording (2.9 min) and 3 storekeeper voice notes (Hindi and English) |
-| `emails/` | 4 vendor emails (.eml) |
+| `photos/` | 23 site photos (EXIF date and device ID) |
+| `audio/` | site walk recording (2.9 min), 4 storekeeper voice notes (3 Hindi, 1 English) and 1 supervisor voice note |
+| `emails/` | 6 vendor emails (.eml) |
+| `invoices/` | 4 vendor invoices (PDF), what Amber is asked to pay |
 | `schedule.csv`, `submittals.csv` | schedule and submittal log |
 
 The pack is generated from a written answer key (`docs/WORLD.md`, machine form `tools/gen/spec.py`) with 10 planted problems and 3 decoys, so the agent's accuracy can be scored automatically. The agent never reads the answer key.
@@ -106,7 +110,8 @@ The pack is generated from a written answer key (`docs/WORLD.md`, machine form `
 ### Regenerating it
 
 ```
-python tools/gen/gen_docs.py            # drawings, POs, tickets, CSVs, emails (free)
+python tools/gen/gen_docs.py            # drawings, POs, tickets, CSVs, emails, invoices (free)
+python tools/gen/gen_docs.py gate       # the gate-demo tickets in assets/gate_demo (free)
 python tools/gen/gen_photos.py          # Blender 5.3 renders (free, ~12 min on a laptop GPU)
 python tools/gen/gen_audio.py --assemble # rebuilds audio from saved takes in assets/voice_takes (free)
 python tools/gen/gen_answer_key.py      # writes answer_key/answer_key.json and checks the pack

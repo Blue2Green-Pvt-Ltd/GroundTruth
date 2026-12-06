@@ -84,10 +84,14 @@ Regenerate with the scripts in `tools/gen/` (see README). Machine form of this f
 | Delivery tickets | 12 (DT-0405..DT-0457) | JPG scans: tilted, stamped, signed by STK-03 |
 | Submittal log | 1 | CSV |
 | Schedule | 1 | CSV (task, room, equipment, start, finish) |
-| Site photos | 20 | Blender 5.3 Cycles renders; nameplate/tag/sign text drawn in code; EXIF date + device ID (PH-07, PH-11) |
+| Site photos | 23 (3 added 6 Dec: E-101, Y-101, the empty CH-2 pad on the roof) | Blender 5.3 Cycles renders; nameplate/tag/sign text drawn in code; EXIF date + device ID (PH-07, PH-11) |
 | Site walk recording | 1 (2.9 min, 4 Dec 14:00) | ElevenLabs library voices (PM-01, SUP-02), 27 lines, takes kept in `assets/voice_takes/` |
-| Storekeeper voice notes | 3 (2 Hindi, 1 English) | ElevenLabs library voice (STK-03) |
-| Vendor emails | 4 | .eml |
+| Storekeeper voice notes | 4 (3 Hindi, 1 English; 1 added 6 Dec: no fire pump anywhere) | ElevenLabs library voice (STK-03) |
+| Supervisor voice note | 1 (English, added 6 Dec: CH-2's roof pad still empty) | ElevenLabs library voice (SUP-02) |
+| Vendor emails | 6 (2 added 6 Dec: generator commissioning visit, UPS-A1 cable glands) | .eml |
+| Vendor invoices | 4 (added 6 Dec): FTL-INV-0391 (TX, clean), KES-INV-0778 (bills BATT-B, never seen), AFX-INV-2611 (bills CRAH-201..204 twice: DT-0431 and the duplicate DT-0438; bills CRAH-303, wrong model), PKI-INV-0412 (bills CHWP-4, never came) | PDF (reportlab) |
+
+The 6 Dec additions back the planted problems and decoys; none adds a new one. The answer key is unchanged.
 
 ## Scoring
 

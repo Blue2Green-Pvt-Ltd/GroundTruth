@@ -204,6 +204,34 @@ EMAILS = [
      "subject": "PO-110 switchboard dispatch",
      "body": "Hello,\n\nMain switchboard VL-415 (serial VLT-26-0418) has been dispatched via Sahyadri Electrical "
              "Supply. Please arrange unloading on 26 Nov.\n\nOrders Team\nVoltaris Switchgear (fictional)"},
+    # Added 6 Dec: ordinary site mail, nothing planted.
+    {"file": "2026-12-05_arka_commissioning.eml", "from": "service@arkapower.example", "date": "2026-12-05 15:20",
+     "subject": "PO-103 generators - commissioning visit",
+     "body": "Dear Site Team,\n\nOur commissioning engineer will be on site on 10 Dec 2026 for pre-start checks and the "
+             "load bank test of GEN-01 and GEN-02. Please keep 2,000 litres of diesel and the load bank ready by then.\n\n"
+             "Service Desk\nArka Power Systems (fictional)"},
+    {"file": "2026-12-06_sahyadri_glands.eml", "from": "sales@sahyadri-elec.example", "date": "2026-12-06 12:40",
+     "subject": "PO-110 - cable glands for UPS-A1",
+     "body": "Hello,\n\nThe input-side cable glands for UPS-A1 are packed and leave our Turbhe store on Monday morning, "
+             "7 Dec 2026. Our driver will call the store keeper before arrival.\n\nSales\nSahyadri Electrical Supply (fictional)"},
+]
+
+# Vendor invoices (added 6 Dec), what Amber is asked to pay. lines: (delivery ticket, tags, description, qty, unit INR).
+# They bill what the paperwork claims: AeroFlux bills the duplicate ticket (P8) a second time, Polar Kinetics bills
+# the pump that never came (P2), Kavach bills the battery string nobody has seen (P5).
+INVOICES = [
+    {"no": "FTL-INV-0391", "po": "PO-102", "date": "2026-11-24",
+     "lines": [("DT-0412, DT-0413", ["TX-01", "TX-02"], "Transformer FT-2500 2.5 MVA", 2, 9_800_000)]},
+    {"no": "KES-INV-0778", "po": "PO-111", "date": "2026-11-29",
+     "lines": [("DT-0428", ["BATT-A"], "Battery string KB-480", 1, 6_900_000),
+               ("Dispatch 28 Nov", ["BATT-B"], "Battery string KB-480", 1, 6_900_000)]},
+    {"no": "AFX-INV-2611", "po": "PO-121", "date": "2026-12-04",
+     "lines": [("DT-0431", ["CRAH-201", "CRAH-202", "CRAH-203", "CRAH-204"], "CRAH unit AX-150", 4, 2_600_000),
+               ("DT-0438", ["CRAH-201", "CRAH-202", "CRAH-203", "CRAH-204"], "CRAH unit AX-150", 4, 2_600_000),
+               ("DT-0451", ["CRAH-301", "CRAH-303"], "CRAH unit AX-150", 2, 2_600_000)]},
+    {"no": "PKI-INV-0412", "po": "PO-118", "date": "2026-12-05",
+     "lines": [("DT-0444", ["CH-1", "CH-2", "CH-3"], "Chiller PK-CH800", 3, 16_800_000),
+               ("DT-0457", ["CHWP-1", "CHWP-2", "CHWP-3", "CHWP-4"], "Chilled water pump PK-P75", 4, 1_150_000)]},
 ]
 
 # What a camera on site really saw. Each shot becomes one rendered photo.
@@ -231,6 +259,10 @@ PHOTOS = [
     ("2026-12-05 15:08", "PH-11", "DH-301", "nameplate", ["CRAH-303"]),           # P3: AX-120
     ("2026-12-05 15:11", "PH-11", "DH-301", "nameplate", ["CRAH-301"]),
     ("2026-12-06 10:20", "PH-07", "G-03",   "crates",    ["CHWP-1", "CHWP-2", "CHWP-3"]),   # P10: still in bay C
+    # Added 6 Dec: routine coverage, so the only room left unseen for long is B-201 (P9). Nothing new is planted.
+    ("2026-12-05 16:20", "PH-07", "E-101",  "nameplate", ["SWG-MV-01"]),
+    ("2026-12-06 09:40", "PH-11", "Y-101",  "nameplate", ["GEN-02"]),
+    ("2026-12-06 11:05", "PH-11", "P-401",  "empty",     []),                     # CH-2's roof pad is still empty (backs P1)
 ]
 CRATE_STENCIL = {"GEN-01": "GEN 1"}   # D3
 SEEN_POS = {"CH-2": (43, 31)}          # P1: CH-2 really sits in P-301, south of CH-1
@@ -274,12 +306,22 @@ VOICE_NOTES = [  # file stem, date-time, language, line (storekeeper, synthetic)
      "AeroFlux ke do CRAH unit aaye hain, data hall do mein utaar diye. Baaki do baad mein aayenge, aisa driver bol raha tha."),
     ("VN_2026-11-26_1035", "2026-11-26 10:35", "en",
      "Generator crate for GEN one is in the generator yard. The label on the crate just says GEN 1. Second one is next to it."),
+    # Added 6 Dec: they back what the pack already shows; nothing new is planted.
+    ("VN_2026-12-06_1010", "2026-12-06 10:10", "hi",
+     "Fire pump room mein abhi tak koi pump nahi aaya. Store mein bhi fire pump ka koi crate nahi hai."),               # backs P6
+    ("SUP_2026-12-06_1120", "2026-12-06 11:20", "en",
+     "Roof check. Chiller three is on its pad and the pipe crew has started on it. The other chiller pad up here is still "
+     "empty. Chiller two never came up to the roof."),                                                                   # backs P1
 ]
+VOICE_SPEAKER = {"SUP_2026-12-06_1120": "SUP"}   # every other note is the storekeeper
+# Not in the pack: VN_2026-12-02_1615 (Hindi, "riggers moved the Voltaris switchboard from store bay A to the L2
+# electrical room"). Its take is kept in assets/voice_takes/, but Whisper small loops on it and returns no usable text.
 
 # Photos a site worker takes on the phone for the two missions (demo only; not part of the evidence pack).
 MISSION_PHOTOS = [
     ("2026-12-07 09:10", "PH-07", "B-201", "room", ["BATT-A"]),   # settles the 9-day blind spot
     ("2026-12-07 09:25", "PH-07", "B-301", "bare", []),           # BATT-B's room is empty: vendor claim contradicted
+    ("2026-12-07 15:30", "PH-11", "P-301", "units", ["CHWP-1", "CHWP-2"]),   # pumps moved up from store: T-035 no longer stalls
 ]
 
 # Storyboard A demo (not part of the evidence pack): AeroFlux's second lot arrives early, on 7 Dec.
@@ -289,3 +331,13 @@ GATE_TICKET = {"no": "DT-0462", "po": "PO-121", "date": "2026-12-07", "time": "1
                                                  ("CRAH-304", "CRAH unit AX-150", 1, "AFX-26-0941")]}
 GATE_CRATES = {"CRAH-302": ("AX-150", "AFX-26-1032"), "CRAH-304": ("AX-120", "AFX-26-0941")}
 GATE_PHOTO = ("2026-12-07 11:31", "PH-07", "G-01", "crates", ["CRAH-302", "CRAH-304"])
+
+# More gate deliveries for storyboard A (demo only): ones that should be signed, each tying back to an open problem.
+GATE_MORE = [
+    {"ticket": {"no": "DT-0465", "po": "PO-118", "date": "2026-12-07", "time": "14:40", "vehicle": "MH-04-PK-3391",
+                "deliver_to": "Store bay C", "lines": [("CHWP-4", "Chilled water pump PK-P75", 1, "PK-P-4404")]},
+     "photo": ("2026-12-07 14:46", "PH-07", "G-01", "crates", ["CHWP-4"])},          # makes up DT-0457's shortfall (P2)
+    {"ticket": {"no": "DT-0466", "po": "PO-111", "date": "2026-12-07", "time": "16:05", "vehicle": "MH-12-KV-4410",
+                "deliver_to": "B-301", "lines": [("BATT-B", "Battery string KB-480, 40 cabinets", 1, "KV-B-7711")]},
+     "photo": ("2026-12-07 16:12", "PH-07", "G-01", "crates", ["BATT-B"])},          # the string Kavach said came on 28 Nov (P5)
+]

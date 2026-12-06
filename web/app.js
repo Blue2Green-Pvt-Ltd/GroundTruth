@@ -366,16 +366,18 @@ async function loadPayments() {
   const t = k => r.pos.reduce((a, o) => a + o[k], 0);
   $("#p-payments").innerHTML = `<div class="head"><div><div class="eyebrow">Before Amber pays a vendor</div><h1><span class="hl">${inr(t("hold_inr"))}</span> to hold, <i>and why</i></h1></div></div>
     <div class="bento">
-      <div class="panel c3" style="--i:0"><div class="ptitle">On order</div><div class="big" data-count="${t("ordered_inr")}" data-fmt="inr">₹0</div><div class="cap">${r.pos.length} purchase orders</div></div>
+      <div class="panel c3" style="--i:0"><div class="ptitle">On order</div><div class="big" data-count="${t("ordered_inr")}" data-fmt="inr">₹0</div><div class="cap">${r.pos.length} purchase orders${t("invoiced_inr") ? ` · invoices ask ${inr(t("invoiced_inr"))}, ${inr(t("pay_now_inr"))} safe to pay` : ""}</div></div>
       <div class="panel c3" style="--i:1"><div class="ptitle"><span style="display:flex;align-items:center;gap:8px"><span class="sw v-ok" style="width:9px;height:9px;border-radius:3px;display:inline-block"></span>Verified on site</span></div><div class="big" data-count="${t("verified_inr")}" data-fmt="inr">₹0</div><div class="cap">safe to pay</div></div>
       <div class="panel c3" style="--i:2"><div class="ptitle"><span style="display:flex;align-items:center;gap:8px"><span class="sw v-bad" style="width:9px;height:9px;border-radius:3px;display:inline-block"></span>Hold</span></div><div class="big" style="color:var(--bad-t)" data-count="${t("hold_inr")}" data-fmt="inr">₹0</div><div class="cap">not seen, wrong model, or unconfirmed</div></div>
       <div class="panel c3" style="--i:3"><div class="ptitle"><span style="display:flex;align-items:center;gap:8px"><span class="sw v-neutral" style="width:9px;height:9px;border-radius:3px;display:inline-block"></span>Not delivered yet</span></div><div class="big" data-count="${t("not_delivered_inr")}" data-fmt="inr">₹0</div><div class="cap">not due</div></div>
-      <div class="panel c12" style="--i:4;padding:18px 10px 6px"><table class="paytable"><tr><th>PO</th><th>Vendor</th><th>Split</th><th class="num">Ordered</th><th class="num">Verified</th><th class="num">Hold</th><th>Why</th></tr>
-      ${r.pos.map(o => { const why = [...o.units.filter(u => u.verdict === "hold").map(u => u.why), ...(o.do_not_pay_tickets.length ? [`don’t pay duplicate ${o.do_not_pay_tickets.join(", ")}`] : []),
+      <div class="panel c12" style="--i:4;padding:18px 10px 6px"><table class="paytable"><tr><th>PO</th><th>Vendor</th><th>Split</th><th class="num">Ordered</th><th class="num">Verified</th><th class="num">Hold</th><th class="num">Invoiced</th><th class="num">Pay now</th><th>Why</th></tr>
+      ${r.pos.map(o => { const twice = o.billed_twice || []; const why = [...o.units.filter(u => u.verdict === "hold").map(u => u.why), ...(o.do_not_pay_tickets.length ? [`don’t pay duplicate ${o.do_not_pay_tickets.join(", ")}`] : []),
+          ...(twice.length ? [`invoice bills ${twice.map(b => b.tag).join(", ")} twice (${twice[0].ref})`] : []),
           ...(o.not_delivered_inr ? [`${o.units.filter(u => u.verdict === "not_delivered").map(u => u.tag).join(", ")} not delivered yet`] : [])];
         return `<tr class="row" data-po="${esc(o.po)}"><td class="po">${esc(o.po)}</td><td>${esc(o.vendor.replace(" (fictional)", ""))}</td>
           <td><div class="mini"><i class="v-ok" style="flex:${o.verified_inr}"></i>${o.hold_inr ? `<i class="v-bad" style="flex:${o.hold_inr}"></i>` : ""}${o.not_delivered_inr ? `<i class="v-neutral" style="flex:${o.not_delivered_inr}"></i>` : ""}</div></td>
           <td class="num">${inr(o.ordered_inr)}</td><td class="num">${inr(o.verified_inr)}</td><td class="num ${o.hold_inr ? "holdtxt" : ""}">${o.hold_inr ? inr(o.hold_inr) : "–"}</td>
+          <td class="num">${o.invoiced_inr ? inr(o.invoiced_inr) : "–"}</td><td class="num">${o.invoiced_inr ? `<b>${inr(o.pay_now_inr)}</b>` : "–"}</td>
           <td>${why.length ? esc(why.join("; ")) : '<span class="pill ok">All verified</span>'}</td></tr>`; }).join("")}</table></div></div>`;
   countUp($("#p-payments"));
   $$("tr.row").forEach(tr => tr.onclick = () => openPO(tr.dataset.po));
@@ -384,6 +386,10 @@ async function openPO(po) {
   const p = await api("/api/payments?po=" + encodeURIComponent(po)); const o = p.pos[0];
   sheet("Payment check", `${o.po} · ${o.vendor.replace(" (fictional)", "")}`, `<div class="ans">${esc(p.answer)}</div><div style="margin-top:10px">${conf(p.confidence, p.needs_human)}</div>
     <table class="kv">${o.units.map(u => `<tr><td class="mono">${esc(u.tag)}</td><td>${inr(u.value_inr)} <span class="pill ${u.verdict === "verified" ? "ok" : u.verdict === "hold" ? "bad" : "neutral"}">${u.verdict.replace("_", " ")}</span> ${esc(u.why)}</td></tr>`).join("")}</table>
+    ${o.invoices.length ? `<div class="sub">Invoice ${o.invoices.map(i => esc(i.invoice)).join(", ")}</div><table class="kv">
+      <tr><td>Asks for</td><td>${inr(o.invoiced_inr)}</td></tr><tr><td>Pay now</td><td><b>${inr(o.pay_now_inr)}</b></td></tr>
+      ${o.billed_twice.length ? `<tr><td>Billed twice</td><td><span class="pill bad">don’t pay</span> ${esc(o.billed_twice.map(b => b.tag).join(", "))} again on ${esc(o.billed_twice[0].ref)}, ${inr(o.billed_twice.reduce((a, b) => a + b.inr, 0))}</td></tr>` : ""}
+      ${o.invoice_held.map(h => `<tr><td class="mono">${esc(h.tag)}</td><td><span class="pill bad">hold</span> ${inr(h.inr)} ${esc(h.why)}</td></tr>`).join("")}</table>` : ""}
     <div class="sub">Receipts</div>${rlist(p.receipts)}`);
 }
 

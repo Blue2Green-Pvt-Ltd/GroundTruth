@@ -118,6 +118,31 @@ def purchase_order(path):
     return out
 
 
+def invoice(path):
+    """A vendor invoice: what the vendor asks to be paid, line by line, with the delivery note each line bills."""
+    f, out = rel(path), []
+    page = fitz.open(path)[0]
+    head = {}
+    for t in page.find_tables().tables:
+        rows = t.extract()
+        if rows and rows[0][0] == "Invoice number":
+            for r in rows:
+                head[r[0]] = r[1]
+                head[r[2]] = r[3]
+        elif rows and rows[0][0] == "Line":
+            for i, r in enumerate(rows[1:], 1):
+                if not r[0].strip().isdigit():
+                    continue
+                tags = [x.strip() for x in " ".join(r[2].split()).split(",") if x.strip()]
+                out.append({"kind": "invoice_line", "invoice": head.get("Invoice number"), "po": head.get("Customer PO"),
+                            "line": int(r[0]), "ref": " ".join(r[1].split()), "tags": tags, "item": " ".join(r[3].split()),
+                            "qty": int(r[4]), "unit_inr": int(r[5].replace(",", "")), "amount_inr": int(r[6].replace(",", "")),
+                            "receipt": {"file": f, "page": 1, "bbox": rnd(t.rows[i].bbox), "row": f"line {r[0]}"}})
+    out.insert(0, {"kind": "invoice", "invoice": head.get("Invoice number"), "po": head.get("Customer PO"), "date": head.get("Date"),
+                   "amount_inr": sum(l["amount_inr"] for l in out), "receipt": {"file": f, "page": 1}})
+    return out
+
+
 # ------------------------------------------------------------------ CSV logs
 def schedule(path):
     f = rel(path)
@@ -187,4 +212,8 @@ def run():
     out += submittals(os.path.join(E, "submittals.csv"))
     for name in sorted(os.listdir(os.path.join(E, "emails"))):
         out += mail(os.path.join(E, "emails", name))
+    if os.path.isdir(os.path.join(E, "invoices")):
+        for name in sorted(os.listdir(os.path.join(E, "invoices"))):
+            if name.endswith(".pdf"):
+                out += invoice(os.path.join(E, "invoices", name))
     return out

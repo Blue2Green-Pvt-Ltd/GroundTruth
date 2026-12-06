@@ -26,6 +26,8 @@ VOICE = {"PM": "BpHR2xqius01V38lkvV9",    # Ritika (library voice), role PM-01
 DEVANAGARI = {
     "VN_2026-12-05_1140": "पोलर काइनेटिक्स की गाड़ी आई थी। टिकट पे चार पंप लिखा है, लेकिन सिर्फ़ तीन पंप आए हैं। तीनों स्टोर बे सी में रख दिए हैं।",
     "VN_2026-12-04_1335": "एरोफ़्लक्स के दो क्रा यूनिट आए हैं, डेटा हॉल दो में उतार दिए। बाकी दो बाद में आएँगे, ऐसा ड्राइवर बोल रहा था।",
+    "VN_2026-12-02_1615": "वोल्टारिस का मेन स्विचबोर्ड रिगर्स ने स्टोर बे ए से निकाल के लेवल दो के इलेक्ट्रिकल रूम में रख दिया।",
+    "VN_2026-12-06_1010": "फ़ायर पंप रूम में अभी तक कोई पंप नहीं आया। स्टोर में भी फ़ायर पंप का कोई क्रेट नहीं है।",
 }
 
 
@@ -70,7 +72,11 @@ def ambience(n, seed, level=0.012):
 
 
 def write_m4a(sig, name):
+    """Writes a recording once. An existing file is kept byte for byte (its noise bed is random), so
+    adding a new note never changes the ones already in the pack."""
     os.makedirs(OUT, exist_ok=True)
+    if os.path.exists(os.path.join(OUT, name + ".m4a")) and "--rewrite" not in sys.argv:
+        return os.path.join(OUT, name + ".m4a")
     tmp = os.path.join(ROOT, ".cache", name + ".wav")
     os.makedirs(os.path.dirname(tmp), exist_ok=True)
     pcm = (np.clip(sig, -1, 1) * 32767).astype(np.int16)
@@ -99,12 +105,13 @@ def main():
     walk = walk + ambience(len(walk), 1)
     write_m4a(walk, "WALK_2026-12-04_1400")
     for stem, when, lang, line in S.VOICE_NOTES:
-        clip = load(take(stem, VOICE["STK"], DEVANAGARI.get(stem, line), charge))
+        who = getattr(S, "VOICE_SPEAKER", {}).get(stem, "STK")
+        clip = load(take(stem, VOICE[who], DEVANAGARI.get(stem, line), charge))
         sig = np.concatenate([np.zeros(int(0.4 * SR), np.float32), clip * 0.8, np.zeros(int(0.5 * SR), np.float32)])
         sig = sig + ambience(len(sig), hash(stem) % 1000, 0.02)
         write_m4a(sig, stem)
         manifest["voice_notes"].append({"file": f"audio/{stem}.m4a", "when": when, "lang": lang,
-                                        "speaker": S.PROJECT["storekeeper"], "text": line,
+                                        "speaker": S.PROJECT["super" if who == "SUP" else "storekeeper"], "text": line,
                                         "duration": round(len(sig) / SR, 2)})
     json.dump(manifest, open(os.path.join(os.path.dirname(__file__), "audio_manifest.json"), "w", encoding="utf-8"),
               indent=1, ensure_ascii=False)

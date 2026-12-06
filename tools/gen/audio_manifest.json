@@ -217,6 +217,22 @@
    "speaker": "STK-03",
    "text": "Generator crate for GEN one is in the generator yard. The label on the crate just says GEN 1. Second one is next to it.",
    "duration": 9.62
+  },
+  {
+   "file": "audio/VN_2026-12-06_1010.m4a",
+   "when": "2026-12-06 10:10",
+   "lang": "hi",
+   "speaker": "STK-03",
+   "text": "Fire pump room mein abhi tak koi pump nahi aaya. Store mein bhi fire pump ka koi crate nahi hai.",
+   "duration": 7.46
+  },
+  {
+   "file": "audio/SUP_2026-12-06_1120.m4a",
+   "when": "2026-12-06 11:20",
+   "lang": "en",
+   "speaker": "SUP-02",
+   "text": "Roof check. Chiller three is on its pad and the pipe crew has started on it. The other chiller pad up here is still empty. Chiller two never came up to the roof.",
+   "duration": 11.86
   }
  ]
 }

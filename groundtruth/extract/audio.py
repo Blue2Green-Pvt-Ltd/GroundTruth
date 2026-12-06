@@ -71,7 +71,8 @@ def recording(path, rooms, tags):
     stem = os.path.splitext(os.path.basename(path))[0]
     m = re.search(r"(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})", stem)
     when = f"{m.group(1)} {m.group(2)}:{m.group(3)}" if m else None
-    what = "site walk recording" if stem.startswith("WALK") else "storekeeper voice note"
+    what = ("site walk recording" if stem.startswith("WALK") else "supervisor voice note" if stem.startswith("SUP")
+            else "storekeeper voice note")
     asr = transcribe(path)
     segs = {s["n"]: s for s in asr["segments"]}
     script = "\n".join(f"[{s['n']}] {s['start']:.1f}-{s['end']:.1f}s: {s['text']}" for s in asr["segments"])

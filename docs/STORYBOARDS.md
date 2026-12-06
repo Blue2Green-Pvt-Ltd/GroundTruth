@@ -18,12 +18,16 @@ People are named by role only. The site is the fictional Kestrel DC-1; "today" i
 3. GroundTruth reads both and compares with PO-121 and the submittal log: CRAH-302 is an AX-150, fine. **CRAH-304's crate says AX-120, which SUB-121-03 rejected.**
 4. Result screen: **"Sign for 1 of 2. Refuse CRAH-304: wrong model."** with the crate photo boxed and the submittal row.
 5. A note to AeroFlux is drafted; the PM approves it from the dashboard or phone.
+6. Two more deliveries the same day show the gate also says *yes*, with context:
+   - **DT-0465**, 14:40: Polar Kinetics brings CHWP-4. "All 1 check out. Sign for 1. CHWP-4: this is the one DT-0457 signed for on 2026-12-05 but never came; it closes that shortfall."
+   - **DT-0466**, 16:05: Kavach brings BATT-B. "Sign for 1. BATT-B: the vendor's email of 2026-11-28 said it was already delivered; it wasn't." Amber should pay against this delivery, not that email.
 
 ## B. The walk
 
 1. Engineer scans the QR on P-301's door.
 2. The room answers (on screen and out loud): CH-1 here; **CH-2 is here but belongs on the roof (P-401)**; CHWP-1, CHWP-2 still in store; tomorrow's commissioning will stall.
 3. If the room is a blind spot, the one photo that would settle it is asked for right there.
+4. Later the riggers move CHWP-1 and CHWP-2 up from store bay C. One photo of P-301 (`assets/mission_photos/IMG_20261207_153000.jpg`) and tomorrow's commissioning drops off the stall list: **3 of 5 → 2 of 5**.
 
 ## C. Tonight
 
@@ -43,3 +47,4 @@ People are named by role only. The site is the fictional Kestrel DC-1; "today" i
 2. GroundTruth, computed from the PO lines (PO-118 is 3 chillers × ₹1.68 crore + 4 pumps × ₹11.5 lakh = ₹5.5 crore): the value **verified on site**, and the value to **hold**, with reasons.
    Hold rules: never delivered, wrong model, delivery claimed but unconfirmed, or a duplicate ticket (don't pay twice). A unit in the wrong room is a site problem, not a payment one: flagged, not held.
 3. Dashboard *Payments* shows the same for every PO, so the PM sees what Amber will be told.
+4. **Invoices** (4 in the pack) are checked line by line: each unit is paid once, and only if verified. AeroFlux's AFX-INV-2611 bills CRAH-201..204 a second time on the duplicate ticket DT-0438; Polar Kinetics bills CHWP-4, which never came; Kavach bills BATT-B on the strength of its own email.

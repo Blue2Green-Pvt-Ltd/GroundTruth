@@ -62,6 +62,17 @@ def check(ticket_file, load_files):
             elif x.get("model") and key(x["model"]) != key(po["model"]):
                 eq = next(a for a in approved if key(a["model"]) == key(x["model"]))
                 row["why"] = f"{x['model']} is an approved equal ({eq['id']})"
+            seen_before = any(y["receipt"]["file"] not in load_files for y in s.sightings_of(tag))
+            said = [c for c in s.claims if c.get("type") == "delivered" and tag in c.get("tags", [])]
+            if row["verdict"] == "accept" and before and not seen_before:
+                tk, _ = before[0]
+                row["why"] = f"this is the one {tk.get('ticket_no')} signed for on {tk.get('date')} but never came; it closes that shortfall"
+                rec.append(checks.rc(tk["receipt"], f"{tk.get('ticket_no')} ({tk.get('date')}): {tag} signed for, never seen on site"))
+            elif row["verdict"] == "accept" and said and not before and not seen_before:
+                c = said[0]
+                row["why"] = (f"the vendor's email of {c['at'][:10]} said it was already delivered; it wasn't. "
+                              f"Today is its first arrival, so pay against this delivery, not that email")
+                rec.append(checks.rc(c["receipt"], f"{c['from']}, {c['at'][:10]}: says {tag} delivered"))
         if po:
             rec.append(checks.rc(po["receipt"], f"{po['po']} line {po['line']}: {po['maker']} {po['model']}"))
         {"accept": accept, "refuse": refuse, "missing": missing}[row["verdict"]].append(tag)
@@ -75,6 +86,9 @@ def check(ticket_file, load_files):
     for r in lines:
         if r["verdict"] != "accept":
             parts.append(f"{'Refuse' if r['verdict'] == 'refuse' else 'Missing'} {r['line']}: {r['why']}.")
+    for r in lines:
+        if r["verdict"] == "accept" and r["why"]:
+            parts.append(f"{r['line']}: {r['why'][0].upper() + r['why'][1:]}.")
     if counted and counted != n:
         parts.append(f"The photos show {counted} crates; the ticket lists {n}.")
     answer = " ".join(parts)
